@@ -3,7 +3,8 @@
 The Stud League HQ — Daily & On-Demand Sync Script (Phase 3)
 Pulls:
   1. All 18 CBS team pages, standings, and transactions (using CBS_COOKIE secret)
-  2. Public Baseball Savant Statcast CSVs (batters & pitchers)
+  2. Public Baseball Savant Statcast CSVs (batters, pitchers, MaxEV, Bat Speed, Sprint Speed)
+  3. Public FanGraphs pitching leaderboard API (CSW% and Stuff+)
 Writes data/league_data.json for GitHub Pages.
 """
 import csv
@@ -17,7 +18,6 @@ from bs4 import BeautifulSoup
 
 LEAGUE_URL = "https://studsleague.baseball.cbssports.com"
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "league_data.json")
-BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 TEAM_NAMES = {
     1: "The Chat GPT Keeper List",
@@ -40,14 +40,23 @@ TEAM_NAMES = {
     18: "Sessa’s Man Boobs",
 }
 
+
 def norm_name(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
 
 def load_existing():
     if os.path.exists(DATA_PATH):
         with open(DATA_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
-    return {"standings2026": [], "teamsMeta": [], "teamRosters": {}, "transactions": [], "savant": {"hitting": {}, "pitching": {}}}
+    return {
+        "standings2026": [],
+        "teamsMeta": [],
+        "teamRosters": {},
+        "transactions": [],
+        "savant": {"hitting": {}, "pitching": {}},
+    }
+
 
 def _parse_savant_name(row: dict) -> str:
     raw = (
@@ -61,14 +70,15 @@ def _parse_savant_name(row: dict) -> str:
         return f"{first} {last}"
     return raw.strip()
 
+
 def _fmt_pct(val: str) -> str:
     if not val:
         return ""
     try:
-        v = float(val)
-        return f"{v:.1f}%"
+        return f"{float(val):.1f}%"
     except Exception:
         return val if val.endswith("%") else f"{val}%"
+
 
 def _fmt_1d(val: str) -> str:
     if not val:
@@ -78,11 +88,20 @@ def _fmt_1d(val: str) -> str:
     except Exception:
         return val
 
+
 def fetch_savant_csv(player_type: str, year: int):
     if player_type == "batter":
-        selections = "xwoba,barrel_batted_rate,exit_velocity_avg,exit_velocity_max,hard_hit_percent,launch_angle_avg,sweet_spot_percent,xba,xslg,whiff_percent,oz_swing_percent,sprint_speed"
+        selections = (
+            "xwoba,barrel_batted_rate,exit_velocity_avg,exit_velocity_max,"
+            "hard_hit_percent,launch_angle_avg,sweet_spot_percent,xba,xslg,"
+            "whiff_percent,oz_swing_percent,sprint_speed"
+        )
     else:
-        selections = "xera,whiff_percent,hard_hit_percent,barrel_batted_rate,exit_velocity_avg,xwoba,xba,xslg,oz_swing_percent,ff_avg_speed,groundballs_percent"
+        selections = (
+            "xera,whiff_percent,hard_hit_percent,barrel_batted_rate,"
+            "exit_velocity_avg,xwoba,xba,xslg,oz_swing_percent,"
+            "ff_avg_speed,groundballs_percent"
+        )
     url = (
         f"https://baseballsavant.mlb.com/leaderboard/custom"
         f"?year={year}&type={player_type}&filter=&min=10&selections={selections}"
@@ -137,6 +156,7 @@ def fetch_savant_csv(player_type: str, year: int):
         print(f"Savant {player_type} {year} skipped:", e)
         return {}
 
+
 def merge_savant_extra(target: dict, url: str, csv_col: str, out_key: str, formatter=_fmt_1d):
     count = 0
     try:
@@ -159,13 +179,15 @@ def merge_savant_extra(target: dict, url: str, csv_col: str, out_key: str, forma
         print(f"Extra Savant {out_key} skipped:", e)
     return count
 
+
 def merge_fangraphs_pitching(pitching: dict, year: int):
     url = (
         f"https://www.fangraphs.com/api/leaders/major-league/data"
         f"?age=&pos=all&stats=pit&lg=all&season={year}&season1={year}"
         f"&ind=0&qual=0&type=8&month=0&pageitems=2000"
     )
-    csw_cnt = stuff_cnt = 0
+    csw_cnt = 0
+    stuff_cnt = 0
     try:
         r = requests.get(
             url,
@@ -185,7 +207,9 @@ def merge_fangraphs_pitching(pitching: dict, year: int):
             if not k:
                 continue
             entry = pitching.setdefault(k, {})
-            csw = row.get("C+SwStr%") or row.get("CSW%")
+            csw = row.get("C+SwStr%")
+            if csw is None or csw == "":
+                csw = row.get("CSW%")
             if csw is not None and csw != "":
                 try:
                     v = float(csw)
@@ -206,6 +230,7 @@ def merge_fangraphs_pitching(pitching: dict, year: int):
         print(f"FanGraphs pitching {year} skipped:", e)
     return csw_cnt, stuff_cnt
 
+
 def fetch_savant():
     yr = datetime.datetime.utcnow().year
     used_yr = yr
@@ -215,7 +240,7 @@ def fetch_savant():
         hitting = fetch_savant_csv("batter", used_yr)
     pitching = fetch_savant_csv("pitcher", used_yr) or fetch_savant_csv("pitcher", used_yr - 1)
 
-  max_ev_cnt = merge_savant_extra(
+    max_ev_cnt = merge_savant_extra(
         hitting,
         f"https://baseballsavant.mlb.com/leaderboard/statcast?type=batter&year={used_yr}&position=&team=&min=10&csv=true",
         "max_hit_speed",
@@ -237,10 +262,13 @@ def fetch_savant():
 
     print(
         f"Savant ({used_yr}) loaded: {len(hitting)} batters, {len(pitching)} pitchers "
-        f"| BatSpd: {bat_spd_cnt}, Sprint: {sprint_cnt}, CSW%: {csw_cnt}, Stuff+: {stuff_cnt}"
+        f"| MaxEV: {max_ev_cnt}, BatSpd: {bat_spd_cnt}, Sprint: {sprint_cnt}, "
+        f"CSW%: {csw_cnt}, Stuff+: {stuff_cnt}"
     )
     return {"hitting": hitting, "pitching": pitching}
-def parse_cbs_rosters(session: requests.Session):
+
+
+def parse_cbs_rosters(session: requests.Session, existing: dict):
     team_rosters = {}
     pick_owners = {}
     pid = 1
@@ -263,8 +291,10 @@ def parse_cbs_rosters(session: requests.Session):
                 cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
                 if len(cells) == 1:
                     lbl = cells[0].strip()
-                    if lbl == "Reserves": current_slot = "Reserve"
-                    elif lbl in ("Injured", "Minors", "Active"): current_slot = lbl
+                    if lbl == "Reserves":
+                        current_slot = "Reserve"
+                    elif lbl in ("Injured", "Minors", "Active"):
+                        current_slot = lbl
                     continue
                 if len(cells) < 15 or cells[2] in ("Players", "EMPTY", "") or cells[1] == "Pos":
                     continue
@@ -286,8 +316,8 @@ def parse_cbs_rosters(session: requests.Session):
                         pick_owners[(pm.group(1), int(pm.group(2)))] = tname
                 proj = (
                     {"era": cells[10], "whip": cells[11], "w": cells[12], "k": cells[13], "sv": cells[14]}
-                    if is_pitcher else
-                    {"ba": cells[10], "r": cells[11], "hr": cells[12], "rbi": cells[13], "sb": cells[14]}
+                    if is_pitcher
+                    else {"ba": cells[10], "r": cells[11], "hr": cells[12], "rbi": cells[13], "sb": cells[14]}
                 )
                 slot_val = current_slot
                 if pname == "Kevin Alcantara" and code == "T22":
@@ -309,6 +339,7 @@ def parse_cbs_rosters(session: requests.Session):
         team_rosters[f"team_{tid}"] = roster
     return team_rosters, pick_owners
 
+
 def parse_cbs_transactions(session: requests.Session):
     try:
         r = session.get(f"{LEAGUE_URL}/transactions", timeout=20)
@@ -327,10 +358,12 @@ def parse_cbs_transactions(session: requests.Session):
     except Exception:
         return []
 
+
 def main():
     existing = load_existing()
     now_iso = datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
-    existing["savant"] = fetch_savant()
+    savant = fetch_savant()
+    existing["savant"] = savant
     existing["capturedAt"] = now_iso
 
     cookie = os.environ.get("CBS_COOKIE", "").strip()
@@ -339,8 +372,11 @@ def main():
         existing["cbsAuthWarning"] = True
     else:
         sess = requests.Session()
-        sess.headers.update({"User-Agent": BROWSER_UA, "Cookie": cookie})
-        rosters, pick_owners = parse_cbs_rosters(sess)
+        sess.headers.update({
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            "Cookie": cookie,
+        })
+        rosters, pick_owners = parse_cbs_rosters(sess, existing)
         if rosters:
             existing["teamRosters"] = rosters
             existing["cbsAuthWarning"] = False
@@ -359,6 +395,7 @@ def main():
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(existing, f, ensure_ascii=False, indent=2)
     print("Wrote", DATA_PATH)
+
 
 if __name__ == "__main__":
     main()
