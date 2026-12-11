@@ -31,25 +31,28 @@
 <body class="min-h-screen flex flex-col pb-20 sm:pb-8">
 
   <!-- Top Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+  <header class="bg-gradient-to-r from-[#0a2342] via-[#0f3868] to-[#0a2342] text-white sticky top-0 z-30 shadow-md border-b-2 border-emerald-400">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="trophy" class="w-5 h-5 text-slate-950"></i>
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-lg overflow-hidden ring-2 ring-emerald-400 bg-[#071a33] flex items-center justify-center shrink-0 shadow-sm">
+          <img src="https://i.imgur.com/FO8Pkqy.png" alt="The Stud League" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">The Stud League HQ</h1>
-          <p class="text-[11px] sm:text-xs text-slate-400 truncate">18-Team 6×6 Roto · 2027 Companion &amp; Rules Hub</p>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate flex items-center gap-1.5">
+            <span>The Stud League HQ</span>
+            <span class="hidden md:inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-sky-200/80 truncate">18-Team 6×6 Roto · 2027 Companion &amp; Rules Hub</p>
         </div>
       </div>
 
       <!-- Refresh Button + Desktop Nav -->
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="btn-refresh-now" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1 shadow-sm" title="Trigger a fresh CBS + Statcast sync (5-min league-wide cooldown)">
+        <button type="button" id="btn-refresh-now" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1 shadow-sm" title="Trigger a fresh CBS + Statcast sync (5-min league-wide cooldown)">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span id="refresh-btn-label">Refresh</span>
         </button>
-        <nav class="hidden sm:flex items-center gap-1 bg-slate-800 p-1 rounded-xl" aria-label="Main navigation">
+        <nav class="hidden sm:flex items-center gap-1 bg-[#071a33]/80 ring-1 ring-white/15 p-1 rounded-xl" aria-label="Main navigation">
         <button data-tab="rules" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
           <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Rules
         </button>
@@ -77,12 +80,12 @@
   </header>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border border-slate-700 transition"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-[#0a2342] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border border-emerald-400/70 transition"></div>
 
   <!-- Extension Popup Modal -->
   <div id="ext-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden ball-pop">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+      <div class="bg-gradient-to-r from-[#0a2342] to-[#0f3868] text-white px-4 py-3 flex items-center justify-between border-b-2 border-emerald-400">
         <div>
           <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Contract Extension (Entering Year 3 · Code 25)</div>
           <h3 id="ext-modal-player" class="text-sm font-extrabold mt-0.5">Player Name</h3>
@@ -140,7 +143,7 @@
   <!-- Player Card Popup Modal -->
   <div id="player-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden ball-pop">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-start justify-between gap-2 shrink-0">
+      <div class="bg-gradient-to-r from-[#0a2342] to-[#0f3868] text-white px-4 py-3 flex items-start justify-between gap-2 shrink-0 border-b-2 border-emerald-400">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h3 id="pm-name" class="text-base font-extrabold truncate">Player Name</h3>
@@ -166,7 +169,7 @@
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
-              <button type="button" id="btn-pm-mlb" class="pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-900 text-white transition">MLB Career</button>
+              <button type="button" id="btn-pm-mlb" class="pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0f3868] text-white transition">MLB Career</button>
               <button type="button" id="btn-pm-milb" class="pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 transition">MiLB Stats</button>
             </div>
             <div class="flex items-center gap-2">
@@ -207,7 +210,7 @@
         <!-- External Quick Links -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <div class="flex flex-wrap gap-1.5" id="pm-links"></div>
-          <button id="btn-pm-done" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">Close</button>
+          <button id="btn-pm-done" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f3868] hover:bg-[#0a2342] text-white transition">Close</button>
         </div>
       </div>
     </div>
@@ -243,7 +246,7 @@
 
           <form id="chat-form" class="p-3 border-t border-slate-200 bg-white flex gap-2">
             <input id="chat-input" type="text" placeholder="Ask any rule question (e.g. taxi graduation, pre-draft injury, payouts)..." class="flex-1 text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" autocomplete="off" />
-            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 shrink-0">
+            <button type="submit" class="bg-[#0f3868] hover:bg-[#0a2342] text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 shrink-0">
               <span>Ask</span>
               <i data-lucide="send" class="w-3.5 h-3.5"></i>
             </button>
@@ -292,7 +295,7 @@
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span id="draw-step-label">Draw Pick #3</span>
             </button>
-            <button id="btn-draw-all" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+            <button id="btn-draw-all" class="bg-[#0f3868] hover:bg-[#0a2342] text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">
               Instant Sim
             </button>
             <button id="btn-reset-lottery" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold transition">
@@ -376,7 +379,7 @@
 
         <!-- Cap & Limit Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-          <div class="rounded-xl bg-slate-900 text-white p-3">
+          <div class="rounded-xl bg-gradient-to-br from-[#0a2342] to-[#0f3868] text-white p-3 border border-emerald-400/40">
             <div class="text-[10px] text-slate-400 uppercase font-semibold">Draft Cap Left ($260)</div>
             <div id="kp-cap-left" class="text-xl font-extrabold text-emerald-400 mt-0.5">$260</div>
           </div>
@@ -446,7 +449,7 @@
             <option value="PICK">Taxi Draft Pick (z... Taxi)</option>
           </select>
           <input id="kp-sal" type="number" min="0" max="200" value="10" placeholder="$" class="col-span-3 sm:col-span-2 px-2 py-2 text-xs rounded-xl border border-slate-300 bg-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button type="submit" class="col-span-3 sm:col-span-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl py-2 transition">+ Add</button>
+          <button type="submit" class="col-span-3 sm:col-span-2 bg-[#0f3868] hover:bg-[#0a2342] text-white text-xs font-bold rounded-xl py-2 transition">+ Add</button>
         </form>
       </div>
     </section>
@@ -460,7 +463,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Tap players or taxi picks from each team to preview salary cap, contract extension transfers, and roster impact.</p>
           </div>
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0 flex-wrap">
-            <button type="button" data-tmode="offseason" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition">Offseason ($260)</button>
+            <button type="button" data-tmode="offseason" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0f3868] text-white transition">Offseason ($260)</button>
             <button type="button" data-tmode="inseason" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 transition">In-Season ($360)</button>
             <button type="button" data-tmode="postasb" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 transition">Post-ASB (No Cap)</button>
           </div>
@@ -509,7 +512,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Live MLB.com transaction wire + sortable Free Agency board (Rank, Daily, Weekly, ROS ready for Phase 3 CBS &amp; projection sync).</p>
           </div>
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
-            <button id="btn-mode-wire" class="fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Live MLB Wire</button>
+            <button id="btn-mode-wire" class="fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f3868] text-white transition">Live MLB Wire</button>
             <button id="btn-mode-board" class="fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">FA Rankings</button>
           </div>
         </div>
@@ -523,7 +526,7 @@
                 <option value="7" selected>Last 7 Days</option>
                 <option value="14">Last 14 Days</option>
               </select>
-              <button data-wfilter="all" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">All</button>
+              <button data-wfilter="all" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0f3868] text-white">All</button>
               <button data-wfilter="sunday" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Sunday-Only</button>
               <button data-wfilter="midweek" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Excluded (Ber/Pat)</button>
               <button type="button" id="btn-wire-scope" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200 transition" title="Toggle between MLB team moves only and all MLB + MiLB transactions">MLB Only</button>
@@ -656,7 +659,7 @@
           <div id="commish-checklist" class="divide-y divide-slate-100 text-xs"></div>
           <form id="commish-task-form" class="flex gap-2 pt-2">
             <input id="commish-task-input" type="text" placeholder="Add offseason commish task..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
-            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">+ Add</button>
+            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f3868] hover:bg-[#0a2342] text-white transition">+ Add</button>
           </form>
         </div>
 
@@ -733,7 +736,7 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-slate-900 text-slate-300 border-t border-slate-800 z-30 grid grid-cols-7 px-0.5 py-1.5" aria-label="Mobile navigation">
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-[#0a2342] text-sky-200/80 border-t-2 border-emerald-400/80 z-30 grid grid-cols-7 px-0.5 py-1.5" aria-label="Mobile navigation">
     <button data-tab="rules" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
       <i data-lucide="message-square-text" class="w-4 h-4"></i><span>Rules</span>
     </button>
@@ -760,7 +763,7 @@
   <script>
     const PHASE3_CONFIG = {
       // After deploying your Cloudflare Worker, paste its URL here (e.g. "https://stud-refresh.yourname.workers.dev/refresh")
-      REFRESH_WORKER_URL: 'https://stud-refresh.kyle-f-orourke.workers.dev/',
+      REFRESH_WORKER_URL: '',
       DATA_URL: './data/league_data.json',
       COOLDOWN_SEC: 300
     };
@@ -941,13 +944,13 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.className = 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ' +
-          (isActive ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-700');
+          (isActive ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'text-sky-100/80 hover:text-white hover:bg-[#13427a]');
       });
 
       document.querySelectorAll('.mnav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.className = 'mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[10px] font-semibold ' +
-          (isActive ? 'text-emerald-400 bg-slate-800' : 'text-slate-400');
+          (isActive ? 'text-emerald-400 bg-[#0f3868]' : 'text-sky-200/70');
       });
 
       if (tab === 'waivers' && wireItems.length === 0) {
@@ -972,7 +975,7 @@
         : '';
 
       wrap.innerHTML = role === 'user'
-        ? `<div class="max-w-[85%] bg-slate-900 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm">${formatted}</div>`
+        ? `<div class="max-w-[85%] bg-[#0f3868] text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm">${formatted}</div>`
         : `<div class="max-w-[90%] bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-bl-sm shadow-sm leading-relaxed">${formatted}${badge}</div>`;
 
       box.appendChild(wrap);
@@ -1737,8 +1740,8 @@
       const container = document.getElementById('pm-mlb-stats');
       const statusEl = document.getElementById('pm-mlb-status');
 
-      document.getElementById('btn-pm-mlb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'mlb' ? 'bg-slate-900 text-white' : 'text-slate-600');
-      document.getElementById('btn-pm-milb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'milb' ? 'bg-slate-900 text-white' : 'text-slate-600');
+      document.getElementById('btn-pm-mlb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'mlb' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
+      document.getElementById('btn-pm-milb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'milb' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
 
       const person = mlbStatsCache[activePmPlayer.name.toLowerCase()];
       if (!person) {
@@ -2028,8 +2031,8 @@
       faMode = mode;
       document.getElementById('fa-view-wire').classList.toggle('hidden', mode !== 'wire');
       document.getElementById('fa-view-board').classList.toggle('hidden', mode !== 'board');
-      document.getElementById('btn-mode-wire').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'wire' ? 'bg-slate-900 text-white' : 'text-slate-600');
-      document.getElementById('btn-mode-board').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'board' ? 'bg-slate-900 text-white' : 'text-slate-600');
+      document.getElementById('btn-mode-wire').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'wire' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
+      document.getElementById('btn-mode-board').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'board' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
       if (mode === 'board') renderFaBoard();
     }
 
@@ -2739,7 +2742,7 @@
           tradeMode = btn.dataset.tmode;
           document.querySelectorAll('.tmode-btn').forEach(b => {
             const on = b.dataset.tmode === tradeMode;
-            b.className = 'tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ' + (on ? 'bg-slate-900 text-white' : 'text-slate-600');
+            b.className = 'tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ' + (on ? 'bg-[#0f3868] text-white' : 'text-slate-600');
           });
           renderTradeMachine();
         });
@@ -2805,7 +2808,7 @@
           wireFilter = btn.dataset.wfilter;
           document.querySelectorAll('.wfilter-btn').forEach(b => {
             const on = b.dataset.wfilter === wireFilter;
-            b.className = 'wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold ' + (on ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700');
+            b.className = 'wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold ' + (on ? 'bg-[#0f3868] text-white' : 'bg-slate-100 text-slate-700');
           });
           renderWire();
         });
