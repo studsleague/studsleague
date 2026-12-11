@@ -31,10 +31,10 @@
 <body class="min-h-screen flex flex-col pb-20 sm:pb-8">
 
   <!-- Top Header -->
-  <header class="bg-gradient-to-r from-[#0a2342] via-[#0f3868] to-[#0a2342] text-white sticky top-0 z-30 shadow-md border-b-2 border-emerald-400">
+  <header class="bg-gradient-to-r from-[#155799] via-[#1d6fd6] to-[#155799] text-white sticky top-0 z-30 shadow-md border-b-2 border-emerald-400">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-lg overflow-hidden ring-2 ring-emerald-400 bg-[#071a33] flex items-center justify-center shrink-0 shadow-sm">
+        <div class="w-10 h-10 rounded-lg overflow-hidden ring-2 ring-emerald-400 bg-[#0e3f78] flex items-center justify-center shrink-0 shadow-sm">
           <img src="https://i.imgur.com/FO8Pkqy.png" alt="The Stud League" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
         </div>
         <div class="min-w-0">
@@ -52,7 +52,7 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span id="refresh-btn-label">Refresh</span>
         </button>
-        <nav class="hidden sm:flex items-center gap-1 bg-[#071a33]/80 ring-1 ring-white/15 p-1 rounded-xl" aria-label="Main navigation">
+        <nav class="hidden sm:flex items-center gap-1 bg-[#0e3f78]/70 ring-1 ring-white/15 p-1 rounded-xl" aria-label="Main navigation">
         <button data-tab="rules" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
           <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Rules
         </button>
@@ -62,17 +62,17 @@
         <button data-tab="keepers" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
           <i data-lucide="users" class="w-3.5 h-3.5"></i> Rosters
         </button>
+        <button data-tab="players" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+          <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Players
+        </button>
         <button data-tab="trades" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
           <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Trades
         </button>
         <button data-tab="waivers" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
           <i data-lucide="radar" class="w-3.5 h-3.5"></i> Free Agency
         </button>
-        <button data-tab="pace" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+        <button data-tab="pace" class="nav-btn hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
           <i data-lucide="gauge" class="w-3.5 h-3.5"></i> Pace
-        </button>
-        <button data-tab="commish" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
-          <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> Commish
         </button>
       </nav>
       </div>
@@ -80,12 +80,12 @@
   </header>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-[#0a2342] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border border-emerald-400/70 transition"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-[#155799] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border border-emerald-400/70 transition"></div>
 
   <!-- Extension Popup Modal -->
   <div id="ext-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden ball-pop">
-      <div class="bg-gradient-to-r from-[#0a2342] to-[#0f3868] text-white px-4 py-3 flex items-center justify-between border-b-2 border-emerald-400">
+      <div class="bg-gradient-to-r from-[#155799] to-[#1d6fd6] text-white px-4 py-3 flex items-center justify-between border-b-2 border-emerald-400">
         <div>
           <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Contract Extension (Entering Year 3 · Code 25)</div>
           <h3 id="ext-modal-player" class="text-sm font-extrabold mt-0.5">Player Name</h3>
@@ -143,7 +143,7 @@
   <!-- Player Card Popup Modal -->
   <div id="player-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden ball-pop">
-      <div class="bg-gradient-to-r from-[#0a2342] to-[#0f3868] text-white px-4 py-3 flex items-start justify-between gap-2 shrink-0 border-b-2 border-emerald-400">
+      <div class="bg-gradient-to-r from-[#155799] to-[#1d6fd6] text-white px-4 py-3 flex items-start justify-between gap-2 shrink-0 border-b-2 border-emerald-400">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h3 id="pm-name" class="text-base font-extrabold truncate">Player Name</h3>
@@ -169,7 +169,7 @@
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
-              <button type="button" id="btn-pm-mlb" class="pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0f3868] text-white transition">MLB Career</button>
+              <button type="button" id="btn-pm-mlb" class="pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#1d6fd6] text-white transition">MLB Career</button>
               <button type="button" id="btn-pm-milb" class="pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 transition">MiLB Stats</button>
             </div>
             <div class="flex items-center gap-2">
@@ -210,9 +210,33 @@
         <!-- External Quick Links -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <div class="flex flex-wrap gap-1.5" id="pm-links"></div>
-          <button id="btn-pm-done" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f3868] hover:bg-[#0a2342] text-white transition">Close</button>
+          <button id="btn-pm-done" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1d6fd6] hover:bg-[#155799] text-white transition">Close</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Commish Passcode Modal -->
+  <div id="commish-auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xs overflow-hidden ball-pop">
+      <div class="bg-gradient-to-r from-[#155799] to-[#1d6fd6] text-white px-4 py-3 flex items-center justify-between border-b-2 border-emerald-400">
+        <div class="flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-emerald-300"></i>
+          <h3 class="text-sm font-extrabold">Commissioner Access</h3>
+        </div>
+        <button type="button" id="btn-close-commish-auth" class="text-sky-100 hover:text-white p-1 rounded-lg" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="commish-auth-form" class="p-4 space-y-3">
+        <p class="text-xs text-slate-600">Enter the commissioner passcode to view checklists, payouts, and admin tools.</p>
+        <input id="commish-pass-input" type="password" autocomplete="off" placeholder="Passcode" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        <p id="commish-pass-err" class="hidden text-[11px] font-semibold text-rose-600">Incorrect passcode.</p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="btn-cancel-commish-auth" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#1d6fd6] hover:bg-[#155799] text-white shadow-sm">Unlock</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -246,7 +270,7 @@
 
           <form id="chat-form" class="p-3 border-t border-slate-200 bg-white flex gap-2">
             <input id="chat-input" type="text" placeholder="Ask any rule question (e.g. taxi graduation, pre-draft injury, payouts)..." class="flex-1 text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" autocomplete="off" />
-            <button type="submit" class="bg-[#0f3868] hover:bg-[#0a2342] text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 shrink-0">
+            <button type="submit" class="bg-[#1d6fd6] hover:bg-[#155799] text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 shrink-0">
               <span>Ask</span>
               <i data-lucide="send" class="w-3.5 h-3.5"></i>
             </button>
@@ -295,7 +319,7 @@
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span id="draw-step-label">Draw Pick #3</span>
             </button>
-            <button id="btn-draw-all" class="bg-[#0f3868] hover:bg-[#0a2342] text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+            <button id="btn-draw-all" class="bg-[#1d6fd6] hover:bg-[#155799] text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">
               Instant Sim
             </button>
             <button id="btn-reset-lottery" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold transition">
@@ -379,7 +403,7 @@
 
         <!-- Cap & Limit Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-          <div class="rounded-xl bg-gradient-to-br from-[#0a2342] to-[#0f3868] text-white p-3 border border-emerald-400/40">
+          <div class="rounded-xl bg-gradient-to-br from-[#155799] to-[#1d6fd6] text-white p-3 border border-emerald-400/40">
             <div class="text-[10px] text-slate-400 uppercase font-semibold">Draft Cap Left ($260)</div>
             <div id="kp-cap-left" class="text-xl font-extrabold text-emerald-400 mt-0.5">$260</div>
           </div>
@@ -449,7 +473,7 @@
             <option value="PICK">Taxi Draft Pick (z... Taxi)</option>
           </select>
           <input id="kp-sal" type="number" min="0" max="200" value="10" placeholder="$" class="col-span-3 sm:col-span-2 px-2 py-2 text-xs rounded-xl border border-slate-300 bg-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button type="submit" class="col-span-3 sm:col-span-2 bg-[#0f3868] hover:bg-[#0a2342] text-white text-xs font-bold rounded-xl py-2 transition">+ Add</button>
+          <button type="submit" class="col-span-3 sm:col-span-2 bg-[#1d6fd6] hover:bg-[#155799] text-white text-xs font-bold rounded-xl py-2 transition">+ Add</button>
         </form>
       </div>
     </section>
@@ -463,7 +487,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Tap players or taxi picks from each team to preview salary cap, contract extension transfers, and roster impact.</p>
           </div>
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0 flex-wrap">
-            <button type="button" data-tmode="offseason" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0f3868] text-white transition">Offseason ($260)</button>
+            <button type="button" data-tmode="offseason" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#1d6fd6] text-white transition">Offseason ($260)</button>
             <button type="button" data-tmode="inseason" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 transition">In-Season ($360)</button>
             <button type="button" data-tmode="postasb" class="tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 transition">Post-ASB (No Cap)</button>
           </div>
@@ -512,7 +536,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Live MLB.com transaction wire + sortable Free Agency board (Rank, Daily, Weekly, ROS ready for Phase 3 CBS &amp; projection sync).</p>
           </div>
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
-            <button id="btn-mode-wire" class="fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f3868] text-white transition">Live MLB Wire</button>
+            <button id="btn-mode-wire" class="fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition">Live MLB Wire</button>
             <button id="btn-mode-board" class="fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">FA Rankings</button>
           </div>
         </div>
@@ -526,7 +550,7 @@
                 <option value="7" selected>Last 7 Days</option>
                 <option value="14">Last 14 Days</option>
               </select>
-              <button data-wfilter="all" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0f3868] text-white">All</button>
+              <button data-wfilter="all" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#1d6fd6] text-white">All</button>
               <button data-wfilter="sunday" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Sunday-Only</button>
               <button data-wfilter="midweek" class="wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Excluded (Ber/Pat)</button>
               <button type="button" id="btn-wire-scope" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200 transition" title="Toggle between MLB team moves only and all MLB + MiLB transactions">MLB Only</button>
@@ -593,6 +617,84 @@
     </section>
 
     <!-- ==================== TAB 5: PACE TRACKER ==================== -->
+    <!-- ==================== TAB: PLAYERS EXPLORER ==================== -->
+    <section id="panel-players" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span>League Player Explorer</span>
+              <span id="pl-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#155799]">0 players</span>
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Compare rostered players and CBS free agents side-by-side by team, contract, salary, 2027 projections, or Statcast &amp; FanGraphs metrics. Click any player for their full card.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center bg-slate-200/70 p-0.5 rounded-xl">
+              <button type="button" id="btn-pl-hitters" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition">Hitters</button>
+              <button type="button" id="btn-pl-pitchers" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Pitchers</button>
+            </div>
+            <button type="button" id="btn-pl-cols" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 border border-slate-300 transition flex items-center gap-1">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Stat Columns
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="p-3 border-b border-slate-200 bg-white grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-4 relative">
+            <input id="pl-search" type="text" placeholder="Search player, MLB team, or fantasy team…" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="pl-team-filter" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="all">All Players (Rostered + FA)</option>
+              <option value="rostered">All Rostered (18 Teams)</option>
+              <option value="fa">Free Agents Only</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2" id="pl-pos-wrap">
+            <select id="pl-pos-filter" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="all">All Positions</option>
+              <option value="C">C</option>
+              <option value="1B">1B</option>
+              <option value="2B">2B</option>
+              <option value="3B">3B</option>
+              <option value="SS">SS</option>
+              <option value="OF">OF</option>
+              <option value="U">U / DH</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="pl-contract-filter" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="all">All Contracts</option>
+              <option value="keepable">Keepable MLB</option>
+              <option value="ext">Extension Eligible (25)</option>
+              <option value="extended">Extended (C27+)</option>
+              <option value="expiring">Expiring (24 / C26)</option>
+              <option value="minors">Minors / Taxi (T-Codes)</option>
+              <option value="fa">Free Agents (FA)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Custom Stat Column Picker -->
+        <div id="pl-col-picker" class="hidden px-4 py-3 border-b border-slate-200 bg-sky-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-[#155799]">Toggle Stat Columns (Saved Locally · Click Any Column Header to Sort)</span>
+            <button type="button" id="btn-pl-cols-reset" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 underline">Reset Defaults</button>
+          </div>
+          <div id="pl-col-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Sortable Table -->
+        <div class="overflow-x-auto max-h-[68vh] overflow-y-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead id="pl-table-head" class="sticky top-0 z-10 bg-slate-100 text-[11px] font-bold text-slate-700 border-b border-slate-200 select-none"></thead>
+            <tbody id="pl-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section id="panel-pace" class="tab-panel space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -659,7 +761,7 @@
           <div id="commish-checklist" class="divide-y divide-slate-100 text-xs"></div>
           <form id="commish-task-form" class="flex gap-2 pt-2">
             <input id="commish-task-input" type="text" placeholder="Add offseason commish task..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
-            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f3868] hover:bg-[#0a2342] text-white transition">+ Add</button>
+            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d6fd6] hover:bg-[#155799] text-white transition">+ Add</button>
           </form>
         </div>
 
@@ -733,10 +835,17 @@
       </div>
     </section>
 
+    <footer class="pt-4 pb-2 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-200/70">
+      <span>The Stud League HQ · Auto-synced daily</span>
+      <button type="button" id="btn-open-commish-portal" class="inline-flex items-center gap-1 text-slate-400 hover:text-[#155799] transition" title="Commissioner Portal">
+        <i data-lucide="lock" class="w-3 h-3"></i>
+        <span>Commish</span>
+      </button>
+    </footer>
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-[#0a2342] text-sky-200/80 border-t-2 border-emerald-400/80 z-30 grid grid-cols-7 px-0.5 py-1.5" aria-label="Mobile navigation">
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-[#155799] text-sky-100/85 border-t-2 border-emerald-400/80 z-30 grid grid-cols-6 px-0.5 py-1.5" aria-label="Mobile navigation">
     <button data-tab="rules" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
       <i data-lucide="message-square-text" class="w-4 h-4"></i><span>Rules</span>
     </button>
@@ -744,19 +853,16 @@
       <i data-lucide="sparkles" class="w-4 h-4"></i><span>Lotto</span>
     </button>
     <button data-tab="keepers" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
-      <i data-lucide="users" class="w-4 h-4"></i><span>Roster</span>
+      <i data-lucide="users" class="w-4 h-4"></i><span>Rosters</span>
+    </button>
+    <button data-tab="players" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
+      <i data-lucide="table-2" class="w-4 h-4"></i><span>Players</span>
     </button>
     <button data-tab="trades" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
-      <i data-lucide="arrow-left-right" class="w-4 h-4"></i><span>Trade</span>
+      <i data-lucide="arrow-left-right" class="w-4 h-4"></i><span>Trades</span>
     </button>
     <button data-tab="waivers" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
       <i data-lucide="radar" class="w-4 h-4"></i><span>Wire</span>
-    </button>
-    <button data-tab="pace" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
-      <i data-lucide="gauge" class="w-4 h-4"></i><span>Pace</span>
-    </button>
-    <button data-tab="commish" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[9px] font-semibold">
-      <i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Commish</span>
     </button>
   </nav>
 
@@ -765,10 +871,12 @@
       // After deploying your Cloudflare Worker, paste its URL here (e.g. "https://stud-refresh.yourname.workers.dev/refresh")
       REFRESH_WORKER_URL: '',
       DATA_URL: './data/league_data.json',
-      COOLDOWN_SEC: 300
+      COOLDOWN_SEC: 300,
+      COMMISH_PASSCODE: 'stud2027'
     };
     let SAVANT_DATA = { hitting: {}, pitching: {} };
     let CBS_TRANSACTIONS = [];
+    let FREE_AGENTS = [];
     let LAST_CAPTURED_AT = '';
     const CURRENT_SEASON = 27; // Entering 2027 season (2-digit year)
 
@@ -851,6 +959,9 @@
     // ======================== CBS CONTRACT PARSER ========================
     function parseCbsContract(player) {
       const code = String(player.code || '').trim().toUpperCase();
+      if (code === 'FA' || player.slot === 'Free Agent') {
+        return { group: 'fa', eligible: false, extEligible: false, alreadyExtended: false, yearsLeftOnExt: 0, label: 'Free Agent', badgeCls: 'bg-emerald-100 text-emerald-800' };
+      }
       if (code === 'PICK' || player.name.startsWith('z')) {
         return { group: 'minor', eligible: true, extEligible: false, alreadyExtended: false, yearsLeftOnExt: 0, label: 'Taxi Pick', badgeCls: 'bg-indigo-100 text-indigo-800' };
       }
@@ -935,7 +1046,25 @@
     }
 
     // ======================== NAVIGATION ========================
+    function isCommishUnlocked() {
+      return sessionStorage.getItem('stud_commish_unlocked') === '1';
+    }
+
+    function openCommishAuthModal() {
+      const m = document.getElementById('commish-auth-modal');
+      const inp = document.getElementById('commish-pass-input');
+      const err = document.getElementById('commish-pass-err');
+      if (err) err.classList.add('hidden');
+      if (inp) inp.value = '';
+      if (m) m.classList.remove('hidden');
+      if (inp) setTimeout(() => inp.focus(), 50);
+    }
+
     function switchTab(tab) {
+      if (tab === 'commish' && !isCommishUnlocked()) {
+        openCommishAuthModal();
+        return;
+      }
       activeTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       const target = document.getElementById('panel-' + tab);
@@ -943,16 +1072,20 @@
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
-        btn.className = 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ' +
-          (isActive ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'text-sky-100/80 hover:text-white hover:bg-[#13427a]');
+        const hiddenCls = btn.dataset.tab === 'pace' ? 'hidden ' : '';
+        btn.className = hiddenCls + 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ' +
+          (isActive ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'text-sky-100/90 hover:text-white hover:bg-[#247be8]');
       });
 
       document.querySelectorAll('.mnav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.className = 'mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg text-[10px] font-semibold ' +
-          (isActive ? 'text-emerald-400 bg-[#0f3868]' : 'text-sky-200/70');
+          (isActive ? 'text-emerald-300 bg-[#1d6fd6]' : 'text-sky-100/80');
       });
 
+      if (tab === 'players' && typeof renderPlayersExplorer === 'function') {
+        renderPlayersExplorer();
+      }
       if (tab === 'waivers' && wireItems.length === 0) {
         fetchMlbWire();
       }
@@ -975,7 +1108,7 @@
         : '';
 
       wrap.innerHTML = role === 'user'
-        ? `<div class="max-w-[85%] bg-[#0f3868] text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm">${formatted}</div>`
+        ? `<div class="max-w-[85%] bg-[#1d6fd6] text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm">${formatted}</div>`
         : `<div class="max-w-[90%] bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-bl-sm shadow-sm leading-relaxed">${formatted}${badge}</div>`;
 
       box.appendChild(wrap);
@@ -1274,9 +1407,11 @@
         minWarn.className = 'text-[11px] font-semibold text-slate-500';
       }
 
-      // Render MLB table
+      // Render MLB table with a clean section break between Hitters & Pitchers
       const mlbBody = document.getElementById('mlb-roster-body');
-      mlbBody.innerHTML = mlbRoster.map(({ p, info }) => {
+      const mlbHitters = mlbRoster.filter(x => !isPitcherPos(x.p.pos));
+      const mlbPitchers = mlbRoster.filter(x => isPitcherPos(x.p.pos));
+      const renderMlbRow = ({ p, info }) => {
         const effSal = getEffectiveSalary(p);
         const isExt = p.extYears > 0;
         const newCode = isExt ? `C${CURRENT_SEASON + p.extYears}` : null;
@@ -1328,7 +1463,14 @@
             </td>
           </tr>
         `;
-      }).join('');
+      };
+      const hitterHeader = mlbHitters.length
+        ? `<tr class="bg-sky-50/80 border-b border-sky-200/80"><td colspan="6" class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#155799]">Hitters (${mlbHitters.length})</td></tr>`
+        : '';
+      const pitcherBreak = mlbPitchers.length
+        ? `<tr class="bg-slate-100/80"><td colspan="6" class="h-3 p-0 border-y border-slate-200"></td></tr><tr class="bg-emerald-50/80 border-b border-emerald-200/80"><td colspan="6" class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Pitchers (${mlbPitchers.length})</td></tr>`
+        : '';
+      mlbBody.innerHTML = hitterHeader + mlbHitters.map(renderMlbRow).join('') + pitcherBreak + mlbPitchers.map(renderMlbRow).join('');
 
       // Render Minors & Picks
       const minBody = document.getElementById('minors-roster-body');
@@ -1740,8 +1882,8 @@
       const container = document.getElementById('pm-mlb-stats');
       const statusEl = document.getElementById('pm-mlb-status');
 
-      document.getElementById('btn-pm-mlb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'mlb' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
-      document.getElementById('btn-pm-milb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'milb' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
+      document.getElementById('btn-pm-mlb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'mlb' ? 'bg-[#1d6fd6] text-white' : 'text-slate-600');
+      document.getElementById('btn-pm-milb').className = 'pm-stat-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition ' + (activePmTab === 'milb' ? 'bg-[#1d6fd6] text-white' : 'text-slate-600');
 
       const person = mlbStatsCache[activePmPlayer.name.toLowerCase()];
       if (!person) {
@@ -2031,8 +2173,8 @@
       faMode = mode;
       document.getElementById('fa-view-wire').classList.toggle('hidden', mode !== 'wire');
       document.getElementById('fa-view-board').classList.toggle('hidden', mode !== 'board');
-      document.getElementById('btn-mode-wire').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'wire' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
-      document.getElementById('btn-mode-board').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'board' ? 'bg-[#0f3868] text-white' : 'text-slate-600');
+      document.getElementById('btn-mode-wire').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'wire' ? 'bg-[#1d6fd6] text-white' : 'text-slate-600');
+      document.getElementById('btn-mode-board').className = 'fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (mode === 'board' ? 'bg-[#1d6fd6] text-white' : 'text-slate-600');
       if (mode === 'board') renderFaBoard();
     }
 
@@ -2446,12 +2588,14 @@
         }
         if (fresh.savant) SAVANT_DATA = fresh.savant;
         if (Array.isArray(fresh.transactions)) CBS_TRANSACTIONS = fresh.transactions;
+        if (Array.isArray(fresh.freeAgents)) FREE_AGENTS = fresh.freeAgents;
         const warnEl = document.getElementById('cbs-auth-warning');
         if (warnEl) warnEl.classList.toggle('hidden', !fresh.cbsAuthWarning);
         renderLotteryStandings();
         renderRoster();
         renderTradeMachine();
         renderCommish();
+        if (typeof renderPlayersExplorer === 'function') renderPlayersExplorer();
         renderCommishTransactions();
         if (!silent && changed) showToast('Synced fresh CBS & Statcast data!');
         return changed;
@@ -2498,6 +2642,297 @@
       }
     }
 
+    // ======================== PLAYERS EXPLORER ========================
+    const PL_STAT_DEFS = {
+      hitting: [
+        { key: 'ba', label: 'Proj BA', src: 'proj', dir: 'desc' },
+        { key: 'r', label: 'Proj R', src: 'proj', dir: 'desc' },
+        { key: 'hr', label: 'Proj HR', src: 'proj', dir: 'desc' },
+        { key: 'rbi', label: 'Proj RBI', src: 'proj', dir: 'desc' },
+        { key: 'sb', label: 'Proj SB', src: 'proj', dir: 'desc' },
+        { key: 'xwoba', label: 'xwOBA*', src: 'savant', dir: 'desc' },
+        { key: 'barrel', label: 'Barrel%*', src: 'savant', dir: 'desc' },
+        { key: 'ev', label: 'Avg EV*', src: 'savant', dir: 'desc' },
+        { key: 'maxEv', label: 'Max EV*', src: 'savant', dir: 'desc' },
+        { key: 'hardhit', label: 'HardHit%*', src: 'savant', dir: 'desc' },
+        { key: 'la', label: 'LA*', src: 'savant', dir: 'desc' },
+        { key: 'sweetSpot', label: 'SwSpot%*', src: 'savant', dir: 'desc' },
+        { key: 'xba', label: 'xBA*', src: 'savant', dir: 'desc' },
+        { key: 'xslg', label: 'xSLG*', src: 'savant', dir: 'desc' },
+        { key: 'whiff', label: 'Whiff%*', src: 'savant', dir: 'asc' },
+        { key: 'chase', label: 'Chase%*', src: 'savant', dir: 'asc' },
+        { key: 'batSpd', label: 'BatSpd*', src: 'savant', dir: 'desc' },
+        { key: 'sprint', label: 'Sprint*', src: 'savant', dir: 'desc' },
+      ],
+      pitching: [
+        { key: 'era', label: 'Proj ERA', src: 'proj', dir: 'asc' },
+        { key: 'whip', label: 'Proj WHIP', src: 'proj', dir: 'asc' },
+        { key: 'w', label: 'Proj W', src: 'proj', dir: 'desc' },
+        { key: 'k', label: 'Proj K', src: 'proj', dir: 'desc' },
+        { key: 'sv', label: 'Proj SV', src: 'proj', dir: 'desc' },
+        { key: 'xera', label: 'xERA*', src: 'savant', dir: 'asc' },
+        { key: 'whiff', label: 'Whiff%*', src: 'savant', dir: 'desc' },
+        { key: 'hardhit', label: 'HardHit%*', src: 'savant', dir: 'asc' },
+        { key: 'barrel', label: 'Barrel%*', src: 'savant', dir: 'asc' },
+        { key: 'ev', label: 'Avg EV*', src: 'savant', dir: 'asc' },
+        { key: 'xwoba', label: 'xwOBA*', src: 'savant', dir: 'asc' },
+        { key: 'xba', label: 'xBA*', src: 'savant', dir: 'asc' },
+        { key: 'xslg', label: 'xSLG*', src: 'savant', dir: 'asc' },
+        { key: 'chase', label: 'Chase%*', src: 'savant', dir: 'desc' },
+        { key: 'csw', label: 'CSW%*', src: 'savant', dir: 'desc' },
+        { key: 'fbVelo', label: 'FB Velo*', src: 'savant', dir: 'desc' },
+        { key: 'gbPct', label: 'GB%*', src: 'savant', dir: 'desc' },
+        { key: 'stuffPlus', label: 'Stuff+*', src: 'savant', dir: 'desc' },
+      ]
+    };
+    const PL_DEFAULT_COLS = {
+      hitting: ['ba', 'hr', 'rbi', 'sb', 'xwoba', 'barrel', 'maxEv', 'batSpd'],
+      pitching: ['era', 'whip', 'k', 'sv', 'xera', 'whiff', 'csw', 'fbVelo', 'stuffPlus']
+    };
+
+    let plMode = 'hitting';
+    let plSortKey = 'projRank';
+    let plSortDir = 'asc';
+    let plPlayerMap = new Map();
+
+    function getPlCols(mode) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('stud_pl_cols_' + mode) || 'null');
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) {}
+      return [...PL_DEFAULT_COLS[mode]];
+    }
+
+    function savePlCols(mode, cols) {
+      try { localStorage.setItem('stud_pl_cols_' + mode, JSON.stringify(cols)); } catch (e) {}
+    }
+
+    function getPlStatVal(player, mode, def) {
+      if (def.src === 'proj') {
+        const v = player.proj && player.proj[def.key];
+        return (v !== undefined && v !== null && v !== '') ? String(v) : '—';
+      }
+      const key = String(player.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const rec = SAVANT_DATA && SAVANT_DATA[mode] && SAVANT_DATA[mode][key];
+      const v = rec && rec[def.key];
+      return (v !== undefined && v !== null && v !== '') ? String(v) : '—';
+    }
+
+    function parsePlNum(val) {
+      if (val === null || val === undefined) return NaN;
+      const s = String(val).replace(/[$,%#]/g, '').trim();
+      if (!s || s === '—' || s === 'N/A' || s === '-') return NaN;
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function populatePlTeamFilter() {
+      const sel = document.getElementById('pl-team-filter');
+      if (!sel || sel.options.length > 3) return;
+      const sorted = [...TEAMS_META].sort((a, b) => a.name.localeCompare(b.name));
+      sorted.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.key;
+        opt.textContent = m.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderPlColPicker() {
+      const wrap = document.getElementById('pl-col-pills');
+      if (!wrap) return;
+      const activeCols = new Set(getPlCols(plMode));
+      wrap.innerHTML = PL_STAT_DEFS[plMode].map(def => {
+        const on = activeCols.has(def.key);
+        const cls = on
+          ? 'bg-emerald-600 text-white border-emerald-600'
+          : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-400';
+        return `<button type="button" data-pl-col="${def.key}" class="pl-col-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${cls}">${def.label}</button>`;
+      }).join('');
+      wrap.querySelectorAll('.pl-col-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.plCol;
+          let cols = getPlCols(plMode);
+          if (cols.includes(k)) cols = cols.filter(x => x !== k);
+          else cols.push(k);
+          savePlCols(plMode, cols);
+          renderPlColPicker();
+          renderPlayersExplorer();
+        });
+      });
+    }
+
+    function renderPlayersExplorer() {
+      populatePlTeamFilter();
+      const head = document.getElementById('pl-table-head');
+      const body = document.getElementById('pl-table-body');
+      if (!head || !body) return;
+
+      const q = (document.getElementById('pl-search')?.value || '').trim().toLowerCase();
+      const teamFilter = document.getElementById('pl-team-filter')?.value || 'all';
+      const posFilter = document.getElementById('pl-pos-filter')?.value || 'all';
+      const contractFilter = document.getElementById('pl-contract-filter')?.value || 'all';
+      const posWrap = document.getElementById('pl-pos-wrap');
+      if (posWrap) posWrap.classList.toggle('hidden', plMode === 'pitching');
+
+      const teamNameMap = new Map(TEAMS_META.map(m => [m.key, m.name]));
+      const activeColKeys = getPlCols(plMode);
+      const colDefs = activeColKeys
+        .map(k => PL_STAT_DEFS[plMode].find(d => d.key === k))
+        .filter(Boolean);
+
+      plPlayerMap = new Map();
+      const rows = [];
+      const rosteredNorm = new Set();
+      Object.keys(TEAM_ROSTERS).forEach(tKey => {
+        (TEAM_ROSTERS[tKey] || []).forEach(p => {
+          if (p.code !== 'PICK' && p.name) {
+            rosteredNorm.add(String(p.name).toLowerCase().replace(/[^a-z0-9]/g, ''));
+          }
+        });
+      });
+
+      const maybeAddPlayer = (p, tKey, tName, isFA) => {
+        if (p.code === 'PICK' || (p.pos && p.pos.includes('Taxi Pick'))) return;
+        const isP = isPitcherPos(p.pos);
+        if (plMode === 'hitting' && isP) return;
+        if (plMode === 'pitching' && !isP) return;
+
+        if (plMode === 'hitting' && posFilter !== 'all') {
+          const posPart = String(p.pos || '').split('·')[0];
+          const posList = posPart.split(',').map(s => s.trim());
+          if (posFilter === 'U') {
+            if (!posList.includes('U') && !posList.includes('DH')) return;
+          } else if (!posList.includes(posFilter)) {
+            return;
+          }
+        }
+
+        const info = parseCbsContract(p);
+        if (contractFilter === 'keepable' && !(info.group === 'mlb' && info.eligible)) return;
+        if (contractFilter === 'ext' && !info.extEligible) return;
+        if (contractFilter === 'extended' && !(info.alreadyExtended && info.eligible)) return;
+        if (contractFilter === 'expiring' && (isFA || info.eligible)) return;
+        if (contractFilter === 'minors' && info.group !== 'minor') return;
+        if (contractFilter === 'fa' && !isFA) return;
+
+        if (q) {
+          const hay = `${p.name} ${p.pos} ${tName} ${p.code}`.toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+
+        const uid = `${tKey}_${p.id}`;
+        plPlayerMap.set(uid, p);
+        const stats = {};
+        colDefs.forEach(def => { stats[def.key] = getPlStatVal(p, plMode, def); });
+        rows.push({
+          uid, p, info, teamName: tName, isFA,
+          sal: isFA ? 0 : getEffectiveSalary(p),
+          rankNum: parsePlNum(String(p.projRank || '').replace(/^FA#/i, '')),
+          stats
+        });
+      };
+
+      if (teamFilter !== 'fa') {
+        Object.keys(TEAM_ROSTERS).forEach(tKey => {
+          if (teamFilter !== 'all' && teamFilter !== 'rostered' && tKey !== teamFilter) return;
+          const tName = teamNameMap.get(tKey) || tKey;
+          (TEAM_ROSTERS[tKey] || []).forEach(p => maybeAddPlayer(p, tKey, tName, false));
+        });
+      }
+
+      if (teamFilter === 'all' || teamFilter === 'fa') {
+        (FREE_AGENTS || []).forEach(p => {
+          const nk = String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (!nk || rosteredNorm.has(nk)) return;
+          maybeAddPlayer(p, 'fa', 'Free Agent', true);
+        });
+      }
+
+      // Sort rows (blanks always sink to bottom)
+      rows.sort((a, b) => {
+        const dir = plSortDir === 'asc' ? 1 : -1;
+        if (plSortKey === 'name') return a.p.name.localeCompare(b.p.name) * dir;
+        if (plSortKey === 'pos') return String(a.p.pos || '').localeCompare(String(b.p.pos || '')) * dir;
+        if (plSortKey === 'team') return a.teamName.localeCompare(b.teamName) * dir;
+        if (plSortKey === 'contract') return String(a.p.code || '').localeCompare(String(b.p.code || '')) * dir;
+        if (plSortKey === 'sal') return (a.sal - b.sal) * dir;
+        if (plSortKey === 'projRank') {
+          const av = Number.isFinite(a.rankNum) ? a.rankNum : 999999;
+          const bv = Number.isFinite(b.rankNum) ? b.rankNum : 999999;
+          return (av - bv) * dir;
+        }
+        const av = parsePlNum(a.stats[plSortKey]);
+        const bv = parsePlNum(b.stats[plSortKey]);
+        const aNaN = !Number.isFinite(av);
+        const bNaN = !Number.isFinite(bv);
+        if (aNaN && bNaN) return a.p.name.localeCompare(b.p.name);
+        if (aNaN) return 1;
+        if (bNaN) return -1;
+        return (av - bv) * dir;
+      });
+
+      const badge = document.getElementById('pl-count-badge');
+      if (badge) {
+        const faCnt = rows.filter(r => r.isFA).length;
+        const unit = plMode === 'hitting' ? 'hitters' : 'pitchers';
+        badge.textContent = faCnt > 0 ? `${rows.length} ${unit} (${faCnt} FA)` : `${rows.length} ${unit}`;
+      }
+
+      const arrow = (k) => plSortKey === k ? (plSortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const thCls = (k, align = 'left') =>
+        `px-2.5 py-2.5 cursor-pointer hover:bg-sky-100/70 whitespace-nowrap text-${align} ${plSortKey === k ? 'text-[#155799] bg-sky-50' : ''}`;
+
+      head.innerHTML = `<tr>
+        <th data-pl-sort="name" class="sticky left-0 z-20 bg-slate-100 ${thCls('name')} min-w-[150px] border-r border-slate-200">Player${arrow('name')}</th>
+        <th data-pl-sort="pos" class="${thCls('pos')}">Pos / MLB${arrow('pos')}</th>
+        <th data-pl-sort="team" class="${thCls('team')}">Fantasy Team${arrow('team')}</th>
+        <th data-pl-sort="contract" class="${thCls('contract')}">Contract${arrow('contract')}</th>
+        <th data-pl-sort="sal" class="${thCls('sal', 'right')}">Sal${arrow('sal')}</th>
+        <th data-pl-sort="projRank" class="${thCls('projRank', 'right')}">Rank${arrow('projRank')}</th>
+        ${colDefs.map(def => `<th data-pl-sort="${def.key}" data-def-dir="${def.dir}" class="${thCls(def.key, 'right')} ${def.src === 'savant' ? 'text-emerald-900 bg-emerald-50/60' : ''}">${def.label}${arrow(def.key)}</th>`).join('')}
+      </tr>`;
+
+      head.querySelectorAll('th[data-pl-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const k = th.dataset.plSort;
+          if (plSortKey === k) {
+            plSortDir = plSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            plSortKey = k;
+            plSortDir = th.dataset.defDir || (k === 'name' || k === 'team' || k === 'pos' || k === 'projRank' ? 'asc' : 'desc');
+          }
+          renderPlayersExplorer();
+        });
+      });
+
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="${6 + colDefs.length}" class="px-4 py-8 text-center text-slate-400">No players match those filters.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr class="hover:bg-sky-50/40 bg-white">
+          <td class="sticky left-0 bg-white px-2.5 py-2 border-r border-slate-100 whitespace-nowrap">
+            <button type="button" data-pl-uid="${r.uid}" class="pl-open-card font-bold text-slate-900 hover:text-[#1d6fd6] hover:underline text-left">${escapeHtml(r.p.name)}</button>
+          </td>
+          <td class="px-2.5 py-2 text-slate-600 whitespace-nowrap">${escapeHtml(r.p.pos || '')}</td>
+          <td class="px-2.5 py-2 whitespace-nowrap">${r.isFA ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Free Agent</span>' : `<span class="text-slate-700 font-medium">${escapeHtml(r.teamName)}</span>`}</td>
+          <td class="px-2.5 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${r.info.badgeCls}">${escapeHtml(r.p.code)}</span></td>
+          <td class="px-2.5 py-2 text-right font-bold text-slate-800 whitespace-nowrap">${r.isFA ? '<span class="text-slate-400 font-normal">—</span>' : '$' + r.sal}</td>
+          <td class="px-2.5 py-2 text-right text-slate-500 whitespace-nowrap">${escapeHtml(r.p.projRank || '—')}</td>
+          ${colDefs.map(def => `<td class="px-2.5 py-2 text-right whitespace-nowrap ${def.src === 'savant' ? 'font-semibold text-emerald-900 bg-emerald-50/20' : 'text-slate-700'}">${escapeHtml(r.stats[def.key])}</td>`).join('')}
+        </tr>
+      `).join('');
+
+      body.querySelectorAll('.pl-open-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = plPlayerMap.get(btn.dataset.plUid);
+          if (p) openPlayerModal(p);
+        });
+      });
+    }
+
     // ======================== EVENT WIRING ========================
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
@@ -2505,6 +2940,55 @@
       document.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+      // Players Explorer event wiring
+      document.getElementById('btn-pl-hitters')?.addEventListener('click', () => {
+        plMode = 'hitting';
+        document.getElementById('btn-pl-hitters').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition';
+        document.getElementById('btn-pl-pitchers').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        renderPlColPicker();
+        renderPlayersExplorer();
+      });
+      document.getElementById('btn-pl-pitchers')?.addEventListener('click', () => {
+        plMode = 'pitching';
+        document.getElementById('btn-pl-pitchers').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition';
+        document.getElementById('btn-pl-hitters').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        renderPlColPicker();
+        renderPlayersExplorer();
+      });
+      document.getElementById('btn-pl-cols')?.addEventListener('click', () => {
+        renderPlColPicker();
+        document.getElementById('pl-col-picker')?.classList.toggle('hidden');
+      });
+      document.getElementById('btn-pl-cols-reset')?.addEventListener('click', () => {
+        savePlCols(plMode, [...PL_DEFAULT_COLS[plMode]]);
+        renderPlColPicker();
+        renderPlayersExplorer();
+      });
+      ['pl-search', 'pl-team-filter', 'pl-pos-filter', 'pl-contract-filter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(id === 'pl-search' ? 'input' : 'change', renderPlayersExplorer);
+      });
+
+      // Commish Portal passcode wiring
+      document.getElementById('btn-open-commish-portal')?.addEventListener('click', () => {
+        if (isCommishUnlocked()) switchTab('commish');
+        else openCommishAuthModal();
+      });
+      const closeCommishAuth = () => document.getElementById('commish-auth-modal')?.classList.add('hidden');
+      document.getElementById('btn-close-commish-auth')?.addEventListener('click', closeCommishAuth);
+      document.getElementById('btn-cancel-commish-auth')?.addEventListener('click', closeCommishAuth);
+      document.getElementById('commish-auth-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = (document.getElementById('commish-pass-input')?.value || '').trim();
+        if (val === PHASE3_CONFIG.COMMISH_PASSCODE) {
+          sessionStorage.setItem('stud_commish_unlocked', '1');
+          closeCommishAuth();
+          switchTab('commish');
+        } else {
+          document.getElementById('commish-pass-err')?.classList.remove('hidden');
+        }
+      });
+
       switchTab('keepers'); // Open directly on Rosters & Keepers so Kyle can test New World Order right away
 
       // Rules Bot
@@ -2742,7 +3226,7 @@
           tradeMode = btn.dataset.tmode;
           document.querySelectorAll('.tmode-btn').forEach(b => {
             const on = b.dataset.tmode === tradeMode;
-            b.className = 'tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ' + (on ? 'bg-[#0f3868] text-white' : 'text-slate-600');
+            b.className = 'tmode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ' + (on ? 'bg-[#1d6fd6] text-white' : 'text-slate-600');
           });
           renderTradeMachine();
         });
@@ -2808,7 +3292,7 @@
           wireFilter = btn.dataset.wfilter;
           document.querySelectorAll('.wfilter-btn').forEach(b => {
             const on = b.dataset.wfilter === wireFilter;
-            b.className = 'wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold ' + (on ? 'bg-[#0f3868] text-white' : 'bg-slate-100 text-slate-700');
+            b.className = 'wfilter-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold ' + (on ? 'bg-[#1d6fd6] text-white' : 'bg-slate-100 text-slate-700');
           });
           renderWire();
         });

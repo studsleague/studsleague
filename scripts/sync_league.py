@@ -3,8 +3,9 @@
 The Stud League HQ — Daily & On-Demand Sync Script (Phase 3)
 Pulls:
   1. All 18 CBS team pages, standings, and transactions (using CBS_COOKIE secret)
-  2. Public Baseball Savant Statcast CSVs (batters, pitchers, MaxEV, Bat Speed, Sprint Speed)
-  3. Public FanGraphs pitching leaderboard API (CSW% and Stuff+)
+  2. Public CBS Sports full-season / ROS projections by position to build the live Free Agent pool
+  3. Public Baseball Savant Statcast CSVs (batters, pitchers, MaxEV, Bat Speed, Sprint Speed)
+  4. Public FanGraphs pitching leaderboard API (CSW% and Stuff+)
 Writes data/league_data.json for GitHub Pages.
 """
 import csv
@@ -40,6 +41,10 @@ TEAM_NAMES = {
     18: "Sessa’s Man Boobs",
 }
 
+UA_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+}
+
 
 def norm_name(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
@@ -53,6 +58,7 @@ def load_existing():
         "standings2026": [],
         "teamsMeta": [],
         "teamRosters": {},
+        "freeAgents": [],
         "transactions": [],
         "savant": {"hitting": {}, "pitching": {}},
     }
@@ -108,7 +114,7 @@ def fetch_savant_csv(player_type: str, year: int):
         f"&chart=false&x=xwoba&y=xwoba&r=no&chartType=beeswarm&csv=true"
     )
     try:
-        r = requests.get(url, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+        r = requests.get(url, timeout=25, headers=UA_HEADERS)
         text = r.content.decode("utf-8-sig", errors="replace")
         if r.status_code != 200 or "last_name" not in text[:300]:
             return {}
@@ -122,107 +128,105 @@ def fetch_savant_csv(player_type: str, year: int):
             if player_type == "batter":
                 out[k] = {
                     "xwoba": row.get("xwoba", ""),
-                    "barrel": _fmt_pct(row.get("barrel_batted_rate", "")),
+                    "brl": _fmt_pct(row.get("barrel_batted_rate", "")),
                     "ev": _fmt_1d(row.get("exit_velocity_avg", "")),
                     "maxEv": _fmt_1d(row.get("exit_velocity_max", "")),
-                    "hardhit": _fmt_pct(row.get("hard_hit_percent", "")),
+                    "hh": _fmt_pct(row.get("hard_hit_percent", "")),
                     "la": _fmt_1d(row.get("launch_angle_avg", "")),
-                    "sweetSpot": _fmt_pct(row.get("sweet_spot_percent", "")),
+                    "swSp": _fmt_pct(row.get("sweet_spot_percent", "")),
                     "xba": row.get("xba", ""),
                     "xslg": row.get("xslg", ""),
                     "whiff": _fmt_pct(row.get("whiff_percent", "")),
                     "chase": _fmt_pct(row.get("oz_swing_percent", "")),
-                    "batSpd": "",
                     "sprint": _fmt_1d(row.get("sprint_speed", "")),
+                    "batSpd": "",
+                    "year": year,
                 }
             else:
                 out[k] = {
                     "xera": row.get("xera", ""),
                     "whiff": _fmt_pct(row.get("whiff_percent", "")),
-                    "hardhit": _fmt_pct(row.get("hard_hit_percent", "")),
-                    "barrel": _fmt_pct(row.get("barrel_batted_rate", "")),
+                    "hh": _fmt_pct(row.get("hard_hit_percent", "")),
+                    "brl": _fmt_pct(row.get("barrel_batted_rate", "")),
                     "ev": _fmt_1d(row.get("exit_velocity_avg", "")),
                     "xwoba": row.get("xwoba", ""),
                     "xba": row.get("xba", ""),
                     "xslg": row.get("xslg", ""),
                     "chase": _fmt_pct(row.get("oz_swing_percent", "")),
+                    "velo": _fmt_1d(row.get("ff_avg_speed", "")),
+                    "gb": _fmt_pct(row.get("groundballs_percent", "")),
                     "csw": "",
-                    "fbVelo": _fmt_1d(row.get("ff_avg_speed", "")),
-                    "gbPct": _fmt_pct(row.get("groundballs_percent", "")),
-                    "stuffPlus": "",
+                    "stuff": "",
+                    "year": year,
                 }
         return out
     except Exception as e:
-        print(f"Savant {player_type} {year} skipped:", e)
+        print(f"Savant {player_type} {year} error:", e)
         return {}
 
 
 def merge_savant_extra(target: dict, url: str, csv_col: str, out_key: str, formatter=_fmt_1d):
-    count = 0
+    matched = 0
     try:
-        r = requests.get(url, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+        r = requests.get(url, timeout=25, headers=UA_HEADERS)
         text = r.content.decode("utf-8-sig", errors="replace")
-        if r.status_code != 200 or "," not in text[:300]:
+        if r.status_code != 200 or "," not in text[:200]:
             return 0
         reader = csv.DictReader(io.StringIO(text))
         for raw_row in reader:
             row = {k.strip(): (v or "").strip() for k, v in raw_row.items() if k}
-            val = row.get(csv_col, "")
-            if not val:
-                continue
             k = norm_name(_parse_savant_name(row))
-            if not k:
-                continue
-            target.setdefault(k, {})[out_key] = formatter(val)
-            count += 1
+            val = row.get(csv_col, "")
+            if k in target and val:
+                target[k][out_key] = formatter(val)
+                matched += 1
     except Exception as e:
-        print(f"Extra Savant {out_key} skipped:", e)
-    return count
+        print(f"Savant extra {out_key} skipped:", e)
+    return matched
 
 
 def merge_fangraphs_pitching(pitching: dict, year: int):
+    csw_cnt = 0
+    stuff_cnt = 0
     url = (
         f"https://www.fangraphs.com/api/leaders/major-league/data"
         f"?age=&pos=all&stats=pit&lg=all&season={year}&season1={year}"
         f"&ind=0&qual=0&type=8&month=0&pageitems=2000"
     )
-    csw_cnt = 0
-    stuff_cnt = 0
     try:
         r = requests.get(
             url,
             timeout=25,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                "Accept": "application/json",
-            },
+            headers={**UA_HEADERS, "Accept": "application/json"},
         )
         if r.status_code != 200:
-            print(f"FanGraphs pitching {year} HTTP {r.status_code}")
             return 0, 0
-        rows = r.json().get("data", [])
+        data = r.json()
+        rows = data.get("data", []) if isinstance(data, dict) else []
         for row in rows:
-            name = row.get("PlayerName") or row.get("Name") or ""
-            k = norm_name(name)
-            if not k:
+            raw_name = row.get("PlayerName") or row.get("Name") or ""
+            clean_name = re.sub(r"<[^>]+>", "", str(raw_name)).strip()
+            k = norm_name(clean_name)
+            if k not in pitching:
                 continue
-            entry = pitching.setdefault(k, {})
-            csw = row.get("C+SwStr%")
-            if csw is None or csw == "":
-                csw = row.get("CSW%")
-            if csw is not None and csw != "":
+            csw_val = row.get("C+SwStr%")
+            if csw_val is None:
+                csw_val = row.get("CSW%")
+            if csw_val is not None and str(csw_val).strip() != "":
                 try:
-                    v = float(csw)
-                    if v <= 1.0:
-                        v *= 100.0
-                    entry["csw"] = f"{v:.1f}%"
+                    num = float(csw_val)
+                    if num <= 1.0:
+                        num *= 100.0
+                    pitching[k]["csw"] = f"{num:.1f}%"
                     csw_cnt += 1
                 except Exception:
                     pass
-            stuff = row.get("sp_stuff")
-            if stuff is not None and stuff != "":
+            stuff_val = row.get("sp_stuff")
+            if stuff_val is None:
+                stuff_val = row.get("Stuff+")
+            if stuff_val is not None and str(stuff_val).strip() != "":
                 try:
-                    entry["stuffPlus"] = str(round(float(stuff)))
+                    pitching[k]["stuff"] = str(int(round(float(stuff_val))))
                     stuff_cnt += 1
                 except Exception:
                     pass
@@ -266,6 +270,207 @@ def fetch_savant():
         f"CSW%: {csw_cnt}, Stuff+: {stuff_cnt}"
     )
     return {"hitting": hitting, "pitching": pitching}
+
+
+def _clean_stat(val: str) -> str:
+    v = (val or "").strip()
+    if v in ("—", "--", "-", "N/A", ""):
+        return ""
+    return v
+
+
+def _extract_cbs_public_player(td, fallback_pos: str):
+    long_span = td.select_one(".CellPlayerName--long")
+    name = ""
+    pos = ""
+    team = ""
+    if long_span:
+        a = long_span.find("a")
+        name = a.get_text(" ", strip=True) if a else ""
+        pos_el = long_span.select_one(".CellPlayerName-position")
+        team_el = long_span.select_one(".CellPlayerName-team")
+        if pos_el:
+            pos = pos_el.get_text(" ", strip=True)
+        if team_el:
+            team = team_el.get_text(" ", strip=True)
+        if not name:
+            raw = long_span.get_text(" ", strip=True)
+            name = raw
+    else:
+        a = td.find("a")
+        if a:
+            name = a.get_text(" ", strip=True)
+        else:
+            name = td.get_text(" ", strip=True)
+        pos_el = td.select_one(".CellPlayerName-position")
+        team_el = td.select_one(".CellPlayerName-team")
+        if pos_el:
+            pos = pos_el.get_text(" ", strip=True)
+        if team_el:
+            team = team_el.get_text(" ", strip=True)
+
+    # Clean up if position/team leaked into name text
+    name = re.sub(r"\s+", " ", name).strip()
+    if not pos and fallback_pos != "U":
+        pos = fallback_pos
+    pos = pos.replace("LF", "OF").replace("CF", "OF").replace("RF", "OF").strip()
+    team = team.strip().upper()
+    return name, pos, team
+
+
+def _fetch_cbs_public_pos_table(pos: str, is_pitcher: bool):
+    now = datetime.datetime.utcnow()
+    proj_yr = now.year + 1 if now.month >= 10 else now.year
+    # Offseason (Oct-Mar): full season projections; In-season (Apr-Sep): rest-of-season first, then season
+    timeframes = ["restofseason", "season"] if 4 <= now.month <= 9 else ["season"]
+    candidate_urls = []
+    for tf in timeframes:
+        candidate_urls.append(f"https://www.cbssports.com/fantasy/baseball/stats/{pos}/{proj_yr}/{tf}/projections/")
+        candidate_urls.append(f"https://www.cbssports.com/fantasy/baseball/stats/{pos}/{proj_yr - 1}/{tf}/projections/")
+
+    for url in candidate_urls:
+        try:
+            r = requests.get(url, timeout=20, headers=UA_HEADERS)
+            if r.status_code != 200:
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            table = soup.find("table")
+            if not table:
+                continue
+            header_cells = table.select("thead th")
+            if not header_cells:
+                first_tr = table.find("tr")
+                header_cells = first_tr.find_all(["th", "td"]) if first_tr else []
+            col_map = {}
+            for idx, th in enumerate(header_cells):
+                txt = th.get_text(" ", strip=True).lower()
+                if not txt:
+                    continue
+                short_tok = txt.split()[0]
+                col_map[short_tok] = idx
+                col_map[txt] = idx
+
+            rows = table.select("tbody tr") or table.find_all("tr")[1:]
+            parsed = []
+            for tr in rows:
+                tds = tr.find_all("td")
+                if len(tds) < 6:
+                    continue
+                name, p_pos, mlb_team = _extract_cbs_public_player(tds[0], pos)
+                if not name or len(name) < 3:
+                    continue
+
+                def get_col(*keys):
+                    for k in keys:
+                        i = col_map.get(k)
+                        if i is not None and i < len(tds):
+                            val = _clean_stat(tds[i].get_text(" ", strip=True))
+                            if val:
+                                return val
+                    return ""
+
+                fpts_raw = get_col("fpts", "fp")
+                try:
+                    fpts = float(fpts_raw) if fpts_raw else 0.0
+                except Exception:
+                    fpts = 0.0
+
+                if is_pitcher:
+                    proj = {
+                        "era": get_col("era"),
+                        "whip": get_col("whip"),
+                        "w": get_col("w"),
+                        "k": get_col("so", "k"),
+                        "sv": get_col("sv", "s"),
+                    }
+                else:
+                    proj = {
+                        "ba": get_col("avg", "ba"),
+                        "r": get_col("r"),
+                        "hr": get_col("hr"),
+                        "rbi": get_col("rbi"),
+                        "sb": get_col("sb"),
+                    }
+                if not any(proj.values()):
+                    continue
+                parsed.append({
+                    "name": name,
+                    "pos": p_pos or (pos if pos != "U" else "DH"),
+                    "page_pos": pos,
+                    "team": mlb_team,
+                    "is_pitcher": is_pitcher,
+                    "fpts": fpts,
+                    "proj": proj,
+                })
+            if parsed:
+                return parsed
+        except Exception as e:
+            print(f"CBS public projections {pos} ({url}) skipped:", e)
+    return []
+
+
+def fetch_cbs_public_free_agents(rostered_names: set):
+    """Build live Free Agent pool from public CBS Sports full-season/ROS projections minus rostered players."""
+    pool = {}  # (norm_name, is_pitcher) -> merged record
+    positions = [
+        ("C", False), ("1B", False), ("2B", False), ("3B", False),
+        ("SS", False), ("OF", False), ("U", False),
+        ("SP", True), ("RP", True),
+    ]
+    for pos, is_pitcher in positions:
+        rows = _fetch_cbs_public_pos_table(pos, is_pitcher)
+        for rec in rows:
+            nk = norm_name(rec["name"])
+            if not nk or nk in rostered_names:
+                continue
+            key = (nk, is_pitcher)
+            if key not in pool:
+                pos_list = []
+                if pos != "U":
+                    pos_list.append(pos)
+                elif rec["pos"]:
+                    pos_list.append(rec["pos"])
+                pool[key] = {
+                    "name": rec["name"],
+                    "positions": pos_list,
+                    "team": rec["team"],
+                    "is_pitcher": is_pitcher,
+                    "fpts": rec["fpts"],
+                    "proj": rec["proj"],
+                }
+            else:
+                if pos != "U" and pos not in pool[key]["positions"]:
+                    pool[key]["positions"].append(pos)
+                if not pool[key]["team"] and rec["team"]:
+                    pool[key]["team"] = rec["team"]
+                if rec["fpts"] > pool[key]["fpts"]:
+                    pool[key]["fpts"] = rec["fpts"]
+                    pool[key]["proj"] = rec["proj"]
+
+    # Sort highest projected fantasy value first and assign clean rank/ID
+    ordered = sorted(pool.values(), key=lambda x: (-x["fpts"], x["name"]))
+    free_agents = []
+    for idx, item in enumerate(ordered, start=1):
+        pos_str = ",".join(item["positions"]) if item["positions"] else ("P" if item["is_pitcher"] else "U")
+        full_pos = f"{pos_str} · {item['team']}" if item["team"] else pos_str
+        free_agents.append({
+            "id": f"fa_{idx}",
+            "name": item["name"],
+            "pos": full_pos,
+            "slot": "Free Agent",
+            "baseSal": 0,
+            "code": "FA",
+            "kept": False,
+            "extYears": 0,
+            "projRank": f"FA#{idx}",
+            "rost": "",
+            "proj": item["proj"],
+        })
+
+    h_cnt = sum(1 for x in ordered if not x["is_pitcher"])
+    p_cnt = sum(1 for x in ordered if x["is_pitcher"])
+    print(f"CBS public Free Agents loaded: {len(free_agents)} total ({h_cnt} hitters, {p_cnt} pitchers)")
+    return free_agents
 
 
 def parse_cbs_rosters(session: requests.Session, existing: dict):
@@ -372,10 +577,7 @@ def main():
         existing["cbsAuthWarning"] = True
     else:
         sess = requests.Session()
-        sess.headers.update({
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-            "Cookie": cookie,
-        })
+        sess.headers.update({**UA_HEADERS, "Cookie": cookie})
         rosters, pick_owners = parse_cbs_rosters(sess, existing)
         if rosters:
             existing["teamRosters"] = rosters
@@ -391,14 +593,28 @@ def main():
             existing["cbsAuthWarning"] = True
             print("CBS cookie expired or blocked — kept previous rosters safely.")
 
+    # Build Free Agent pool from public CBS Sports season/ROS projections minus all rostered players
+    rostered_names = set()
+    for roster in (existing.get("teamRosters") or {}).values():
+        for p in roster:
+            if p.get("code") != "PICK" and p.get("name"):
+                rostered_names.add(norm_name(p["name"]))
+
+    free_agents = fetch_cbs_public_free_agents(rostered_names)
+    if free_agents:
+        existing["freeAgents"] = free_agents
+
     os.makedirs(os.path.dirname(DATA_PATH), exist_ok=True)
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(existing, f, ensure_ascii=False, indent=2)
     print("Wrote", DATA_PATH)
+
+    # Trigger GitHub Actions failure email if CBS auth failed or Savant returned empty
     if existing.get("cbsAuthWarning"):
-        raise SystemExit("CBS_COOKIE expired or blocked — update the CBS_COOKIE secret in GitHub.")
+        raise SystemExit("CBS_COOKIE expired or auth failed (previous rosters preserved).")
     if not savant.get("hitting") or not savant.get("pitching"):
-        raise SystemExit("Baseball Savant returned 0 players — keeping previous data.")
+        raise SystemExit("Baseball Savant returned empty hitting or pitching data.")
+
 
 if __name__ == "__main__":
     main()
