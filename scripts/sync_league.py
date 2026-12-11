@@ -116,11 +116,44 @@ def fetch_savant_csv(player_type: str, year: int):
         print(f"Savant {player_type} {year} error:", e)
         return {}
 
+def merge_savant_extra(target: dict, url: str, field_map: dict):
+    try:
+        r = requests.get(url, timeout=25, headers={"User-Agent": BROWSER_UA})
+        text = r.content.decode("utf-8-sig", errors="replace").strip()
+        if r.status_code != 200 or "," not in text[:200]:
+            return
+        for row in csv.DictReader(io.StringIO(text)):
+            raw = ""
+            for col_k, col_v in row.items():
+                if col_k and ("last_name" in col_k or col_k == "player_name"):
+                    raw = col_v or ""
+                    break
+            full = f"{raw.split(',', 1)[1].strip()} {raw.split(',', 1)[0].strip()}" if "," in raw else raw.strip()
+            k = norm_name(full)
+            if not k:
+                continue
+            target.setdefault(k, {})
+            for dest_key, src_col in field_map.items():
+                val = (row.get(src_col) or "").strip()
+                if val:
+                    target[k][dest_key] = val
+    except Exception as e:
+        print("Extra Savant skipped:", e)
+
 def fetch_savant():
     yr = datetime.datetime.utcnow().year
-    hitting = fetch_savant_csv("batter", yr) or fetch_savant_csv("batter", yr - 1)
-    pitching = fetch_savant_csv("pitcher", yr) or fetch_savant_csv("pitcher", yr - 1)
-    print(f"Savant loaded: {len(hitting)} batters, {len(pitching)} pitchers")
+    hitting = fetch_savant_csv("batter", yr)
+    used_yr = yr if hitting else yr - 1
+    if not hitting:
+        hitting = fetch_savant_csv("batter", used_yr)
+    pitching = fetch_savant_csv("pitcher", used_yr)
+
+    # Merge Max EV (statcast), Sprint Speed (sprint_speed), and Pitcher xERA (expected_statistics)
+    merge_savant_extra(hitting, f"https://baseballsavant.mlb.com/leaderboard/statcast?type=batter&year={used_yr}&position=&team=&min=1&csv=true", {"maxEv": "max_hit_speed"})
+    merge_savant_extra(hitting, f"https://baseballsavant.mlb.com/leaderboard/sprint_speed?min_opp=1&year={used_yr}&csv=true", {"sprint": "sprint_speed"})
+    merge_savant_extra(pitching, f"https://baseballsavant.mlb.com/leaderboard/expected_statistics?type=pitcher&year={used_yr}&position=&team=&min=1&csv=true", {"xera": "xera"})
+
+    print(f"Savant ({used_yr}) loaded: {len(hitting)} batters, {len(pitching)} pitchers")
     return {"hitting": hitting, "pitching": pitching}
 
 def parse_cbs_rosters(session: requests.Session):
