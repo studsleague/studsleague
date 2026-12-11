@@ -1368,7 +1368,11 @@
       const mlbRoster = [];
       const minRoster = [];
 
+      const seenRosterNames = new Set();
       roster.forEach(p => {
+        const nk = p.code !== 'PICK' ? String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+        if (nk && seenRosterNames.has(nk)) return;
+        if (nk) seenRosterNames.add(nk);
         const info = parseCbsContract(p);
         if (!info.eligible) p.kept = false;
         if (info.alreadyExtended && info.eligible && !p.kept) {
@@ -1409,8 +1413,8 @@
 
       // Render MLB table with a clean section break between Hitters & Pitchers
       const mlbBody = document.getElementById('mlb-roster-body');
-      const mlbHitters = mlbRoster.filter(x => !isPitcherPos(x.p.pos));
-      const mlbPitchers = mlbRoster.filter(x => isPitcherPos(x.p.pos));
+      const mlbHitters = mlbRoster.filter(x => !isPitcherPlayer(x.p));
+      const mlbPitchers = mlbRoster.filter(x => isPitcherPlayer(x.p));
       const renderMlbRow = ({ p, info }) => {
         const effSal = getEffectiveSalary(p);
         const isExt = p.extYears > 0;
@@ -1549,6 +1553,14 @@
     function isPitcherPos(posStr) {
       const p = String(posStr || '').toUpperCase();
       return p.startsWith('P ') || p.startsWith('P·') || p.includes('SP') || p.includes('RP') || p === 'P';
+    }
+
+    function isPitcherPlayer(player) {
+      if (player && player.proj) {
+        if (player.proj.era !== undefined || player.proj.whip !== undefined) return true;
+        if (player.proj.ba !== undefined || player.proj.hr !== undefined) return false;
+      }
+      return isPitcherPos(player && player.pos);
     }
 
     function renderPlayerProjCards(player, isPitcher) {
@@ -1878,7 +1890,7 @@
 
     async function renderActivePlayerStatsTab() {
       if (!activePmPlayer) return;
-      const isPitcher = isPitcherPos(activePmPlayer.pos);
+      const isPitcher = isPitcherPlayer(activePmPlayer);
       const container = document.getElementById('pm-mlb-stats');
       const statusEl = document.getElementById('pm-mlb-status');
 
@@ -1936,7 +1948,7 @@
       activePmPlayer = player;
       activePmTab = 'mlb';
       const info = parseCbsContract(player);
-      const isPitcher = isPitcherPos(player.pos);
+      const isPitcher = isPitcherPlayer(player);
       const effSal = getEffectiveSalary(player);
 
       document.getElementById('pm-name').textContent = player.name;
@@ -2503,7 +2515,7 @@
         try {
           const person = await fetchPlayerMlbStats(p.name);
           if (!person) continue;
-          const isP = isPitcherPos(p.pos);
+          const isP = isPitcherPlayer(p);
           const group = isP ? 'pitching' : 'hitting';
           const career = (person.stats || []).find(st => st.group && st.group.displayName === group && st.type && st.type.displayName === 'career');
           const cSplit = career && career.splits && career.splits[0] ? career.splits[0].stat : null;
@@ -2792,11 +2804,16 @@
         });
       });
 
+      const seenExplorerKeys = new Set();
       const maybeAddPlayer = (p, tKey, tName, isFA) => {
         if (p.code === 'PICK' || (p.pos && p.pos.includes('Taxi Pick'))) return;
-        const isP = isPitcherPos(p.pos);
+        const isP = isPitcherPlayer(p);
         if (plMode === 'hitting' && isP) return;
         if (plMode === 'pitching' && !isP) return;
+        const nk = String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const dedupKey = `${tKey}_${nk}_${isP ? 'P' : 'H'}`;
+        if (seenExplorerKeys.has(dedupKey)) return;
+        seenExplorerKeys.add(dedupKey);
 
         if (plMode === 'hitting' && posFilter !== 'all') {
           const posPart = String(p.pos || '').split('·')[0];
@@ -3183,7 +3200,7 @@
       });
       document.getElementById('btn-pm-cols-reset').addEventListener('click', () => {
         if (!activePmPlayer) return;
-        const isP = isPitcherPos(activePmPlayer.pos);
+        const isP = isPitcherPlayer(activePmPlayer);
         customCols[isP ? 'pitching' : 'hitting'] = isP ? ['k9', 'bb9', 'kbb'] : ['ops', 'bbPct', 'kPct'];
         saveCustomCols();
         renderColPicker(isP);
