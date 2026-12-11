@@ -1,0 +1,37 @@
+name: Sync Stud League Data
+
+on:
+  schedule:
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run CBS + Statcast sync
+        env:
+          CBS_COOKIE: ${{ secrets.CBS_COOKIE }}
+        run: python scripts/sync_league.py
+
+      - name: Commit updated league_data.json
+        run: |
+          git config user.name "Stud League Sync Bot"
+          git config user.email "actions@github.com"
+          git add data/league_data.json
+          git diff --staged --quiet || git commit -m "Auto-sync CBS & Statcast data"
+          git push
