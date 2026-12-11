@@ -185,7 +185,7 @@ def merge_fangraphs_pitching(pitching: dict, year: int):
             if not k:
                 continue
             entry = pitching.setdefault(k, {})
-            csw = row.get("CSW%")
+            csw = row.get("C+SwStr%") or row.get("CSW%")
             if csw is not None and csw != "":
                 try:
                     v = float(csw)
@@ -215,6 +215,12 @@ def fetch_savant():
         hitting = fetch_savant_csv("batter", used_yr)
     pitching = fetch_savant_csv("pitcher", used_yr) or fetch_savant_csv("pitcher", used_yr - 1)
 
+  max_ev_cnt = merge_savant_extra(
+        hitting,
+        f"https://baseballsavant.mlb.com/leaderboard/statcast?type=batter&year={used_yr}&position=&team=&min=10&csv=true",
+        "max_hit_speed",
+        "maxEv",
+    )
     bat_spd_cnt = merge_savant_extra(
         hitting,
         f"https://baseballsavant.mlb.com/leaderboard/bat-tracking?year={used_yr}&csv=true",
