@@ -49,6 +49,35 @@ def load_existing():
             return json.load(f)
     return {"standings2026": [], "teamsMeta": [], "teamRosters": {}, "transactions": [], "savant": {"hitting": {}, "pitching": {}}}
 
+def _parse_savant_name(row: dict) -> str:
+    raw = (
+        row.get("last_name, first_name")
+        or row.get("player_name")
+        or row.get("name")
+        or ""
+    )
+    if "," in raw:
+        last, first = [x.strip() for x in raw.split(",", 1)]
+        return f"{first} {last}"
+    return raw.strip()
+
+def _fmt_pct(val: str) -> str:
+    if not val:
+        return ""
+    try:
+        v = float(val)
+        return f"{v:.1f}%"
+    except Exception:
+        return val if val.endswith("%") else f"{val}%"
+
+def _fmt_1d(val: str) -> str:
+    if not val:
+        return ""
+    try:
+        return f"{float(val):.1f}"
+    except Exception:
+        return val
+
 def fetch_savant_csv(player_type: str, year: int):
     if player_type == "batter":
         selections = "xwoba,barrel_batted_rate,exit_velocity_avg,exit_velocity_max,hard_hit_percent,launch_angle_avg,sweet_spot_percent,xba,xslg,whiff_percent,oz_swing_percent,sprint_speed"
@@ -60,102 +89,151 @@ def fetch_savant_csv(player_type: str, year: int):
         f"&chart=false&x=xwoba&y=xwoba&r=no&chartType=beeswarm&csv=true"
     )
     try:
-        r = requests.get(url, timeout=25, headers={"User-Agent": BROWSER_UA})
-        text = r.content.decode("utf-8-sig", errors="replace").strip()
-        if r.status_code != 200 or "last_name" not in text[:200]:
-            print(f"Savant {player_type} {year} unexpected response (status={r.status_code}): {text[:120]}")
+        r = requests.get(url, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+        text = r.content.decode("utf-8-sig", errors="replace")
+        if r.status_code != 200 or "last_name" not in text[:300]:
             return {}
         out = {}
         reader = csv.DictReader(io.StringIO(text))
-        for row in reader:
-            raw = ""
-            for col_k, col_v in row.items():
-                if col_k and ("last_name" in col_k or col_k == "player_name"):
-                    raw = col_v or ""
-                    break
-            if "," in raw:
-                last, first = [x.strip() for x in raw.split(",", 1)]
-                full = f"{first} {last}"
-            else:
-                full = raw.strip()
-            k = norm_name(full)
+        for raw_row in reader:
+            row = {k.strip(): (v or "").strip() for k, v in raw_row.items() if k}
+            k = norm_name(_parse_savant_name(row))
             if not k:
                 continue
-            pct = lambda v: (v + "%") if v else ""
             if player_type == "batter":
                 out[k] = {
                     "xwoba": row.get("xwoba", ""),
-                    "barrel": pct(row.get("barrel_batted_rate", "")),
-                    "ev": row.get("exit_velocity_avg", ""),
-                    "maxEv": row.get("exit_velocity_max", ""),
-                    "hardhit": pct(row.get("hard_hit_percent", "")),
-                    "la": row.get("launch_angle_avg", ""),
-                    "sweetSpot": pct(row.get("sweet_spot_percent", "")),
+                    "barrel": _fmt_pct(row.get("barrel_batted_rate", "")),
+                    "ev": _fmt_1d(row.get("exit_velocity_avg", "")),
+                    "maxEv": _fmt_1d(row.get("exit_velocity_max", "")),
+                    "hardhit": _fmt_pct(row.get("hard_hit_percent", "")),
+                    "la": _fmt_1d(row.get("launch_angle_avg", "")),
+                    "sweetSpot": _fmt_pct(row.get("sweet_spot_percent", "")),
                     "xba": row.get("xba", ""),
                     "xslg": row.get("xslg", ""),
-                    "whiff": pct(row.get("whiff_percent", "")),
-                    "chase": pct(row.get("oz_swing_percent", "")),
-                    "sprint": row.get("sprint_speed", ""),
+                    "whiff": _fmt_pct(row.get("whiff_percent", "")),
+                    "chase": _fmt_pct(row.get("oz_swing_percent", "")),
+                    "batSpd": "",
+                    "sprint": _fmt_1d(row.get("sprint_speed", "")),
                 }
             else:
                 out[k] = {
                     "xera": row.get("xera", ""),
-                    "whiff": pct(row.get("whiff_percent", "")),
-                    "hardhit": pct(row.get("hard_hit_percent", "")),
-                    "barrel": pct(row.get("barrel_batted_rate", "")),
-                    "ev": row.get("exit_velocity_avg", ""),
+                    "whiff": _fmt_pct(row.get("whiff_percent", "")),
+                    "hardhit": _fmt_pct(row.get("hard_hit_percent", "")),
+                    "barrel": _fmt_pct(row.get("barrel_batted_rate", "")),
+                    "ev": _fmt_1d(row.get("exit_velocity_avg", "")),
                     "xwoba": row.get("xwoba", ""),
                     "xba": row.get("xba", ""),
                     "xslg": row.get("xslg", ""),
-                    "chase": pct(row.get("oz_swing_percent", "")),
-                    "fbVelo": row.get("ff_avg_speed", ""),
-                    "gbPct": pct(row.get("groundballs_percent", "")),
+                    "chase": _fmt_pct(row.get("oz_swing_percent", "")),
+                    "csw": "",
+                    "fbVelo": _fmt_1d(row.get("ff_avg_speed", "")),
+                    "gbPct": _fmt_pct(row.get("groundballs_percent", "")),
+                    "stuffPlus": "",
                 }
         return out
     except Exception as e:
-        print(f"Savant {player_type} {year} error:", e)
+        print(f"Savant {player_type} {year} skipped:", e)
         return {}
 
-def merge_savant_extra(target: dict, url: str, field_map: dict):
+def merge_savant_extra(target: dict, url: str, csv_col: str, out_key: str, formatter=_fmt_1d):
+    count = 0
     try:
-        r = requests.get(url, timeout=25, headers={"User-Agent": BROWSER_UA})
-        text = r.content.decode("utf-8-sig", errors="replace").strip()
-        if r.status_code != 200 or "," not in text[:200]:
-            return
-        for row in csv.DictReader(io.StringIO(text)):
-            raw = ""
-            for col_k, col_v in row.items():
-                if col_k and ("last_name" in col_k or col_k == "player_name"):
-                    raw = col_v or ""
-                    break
-            full = f"{raw.split(',', 1)[1].strip()} {raw.split(',', 1)[0].strip()}" if "," in raw else raw.strip()
-            k = norm_name(full)
+        r = requests.get(url, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+        text = r.content.decode("utf-8-sig", errors="replace")
+        if r.status_code != 200 or "," not in text[:300]:
+            return 0
+        reader = csv.DictReader(io.StringIO(text))
+        for raw_row in reader:
+            row = {k.strip(): (v or "").strip() for k, v in raw_row.items() if k}
+            val = row.get(csv_col, "")
+            if not val:
+                continue
+            k = norm_name(_parse_savant_name(row))
             if not k:
                 continue
-            target.setdefault(k, {})
-            for dest_key, src_col in field_map.items():
-                val = (row.get(src_col) or "").strip()
-                if val:
-                    target[k][dest_key] = val
+            target.setdefault(k, {})[out_key] = formatter(val)
+            count += 1
     except Exception as e:
-        print("Extra Savant skipped:", e)
+        print(f"Extra Savant {out_key} skipped:", e)
+    return count
+
+def merge_fangraphs_pitching(pitching: dict, year: int):
+    url = (
+        f"https://www.fangraphs.com/api/leaders/major-league/data"
+        f"?age=&pos=all&stats=pit&lg=all&season={year}&season1={year}"
+        f"&ind=0&qual=0&type=8&month=0&pageitems=2000"
+    )
+    csw_cnt = stuff_cnt = 0
+    try:
+        r = requests.get(
+            url,
+            timeout=25,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept": "application/json",
+            },
+        )
+        if r.status_code != 200:
+            print(f"FanGraphs pitching {year} HTTP {r.status_code}")
+            return 0, 0
+        rows = r.json().get("data", [])
+        for row in rows:
+            name = row.get("PlayerName") or row.get("Name") or ""
+            k = norm_name(name)
+            if not k:
+                continue
+            entry = pitching.setdefault(k, {})
+            csw = row.get("CSW%")
+            if csw is not None and csw != "":
+                try:
+                    v = float(csw)
+                    if v <= 1.0:
+                        v *= 100.0
+                    entry["csw"] = f"{v:.1f}%"
+                    csw_cnt += 1
+                except Exception:
+                    pass
+            stuff = row.get("sp_stuff")
+            if stuff is not None and stuff != "":
+                try:
+                    entry["stuffPlus"] = str(round(float(stuff)))
+                    stuff_cnt += 1
+                except Exception:
+                    pass
+    except Exception as e:
+        print(f"FanGraphs pitching {year} skipped:", e)
+    return csw_cnt, stuff_cnt
 
 def fetch_savant():
     yr = datetime.datetime.utcnow().year
+    used_yr = yr
     hitting = fetch_savant_csv("batter", yr)
-    used_yr = yr if hitting else yr - 1
     if not hitting:
+        used_yr = yr - 1
         hitting = fetch_savant_csv("batter", used_yr)
-    pitching = fetch_savant_csv("pitcher", used_yr)
+    pitching = fetch_savant_csv("pitcher", used_yr) or fetch_savant_csv("pitcher", used_yr - 1)
 
-    # Merge Max EV (statcast), Sprint Speed (sprint_speed), and Pitcher xERA (expected_statistics)
-    merge_savant_extra(hitting, f"https://baseballsavant.mlb.com/leaderboard/statcast?type=batter&year={used_yr}&position=&team=&min=1&csv=true", {"maxEv": "max_hit_speed"})
-    merge_savant_extra(hitting, f"https://baseballsavant.mlb.com/leaderboard/sprint_speed?min_opp=1&year={used_yr}&csv=true", {"sprint": "sprint_speed"})
-    merge_savant_extra(pitching, f"https://baseballsavant.mlb.com/leaderboard/expected_statistics?type=pitcher&year={used_yr}&position=&team=&min=1&csv=true", {"xera": "xera"})
+    bat_spd_cnt = merge_savant_extra(
+        hitting,
+        f"https://baseballsavant.mlb.com/leaderboard/bat-tracking?year={used_yr}&csv=true",
+        "avg_bat_speed",
+        "batSpd",
+    )
+    sprint_cnt = merge_savant_extra(
+        hitting,
+        f"https://baseballsavant.mlb.com/leaderboard/sprint_speed?min_season={used_yr}&max_season={used_yr}&position=&team=&min=10&csv=true",
+        "sprint_speed",
+        "sprint",
+    )
+    csw_cnt, stuff_cnt = merge_fangraphs_pitching(pitching, used_yr)
 
-    print(f"Savant ({used_yr}) loaded: {len(hitting)} batters, {len(pitching)} pitchers")
+    print(
+        f"Savant ({used_yr}) loaded: {len(hitting)} batters, {len(pitching)} pitchers "
+        f"| BatSpd: {bat_spd_cnt}, Sprint: {sprint_cnt}, CSW%: {csw_cnt}, Stuff+: {stuff_cnt}"
+    )
     return {"hitting": hitting, "pitching": pitching}
-
 def parse_cbs_rosters(session: requests.Session):
     team_rosters = {}
     pick_owners = {}
