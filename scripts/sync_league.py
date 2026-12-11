@@ -12,12 +12,12 @@ import io
 import json
 import os
 import re
-import sys
 import requests
 from bs4 import BeautifulSoup
 
 LEAGUE_URL = "https://studsleague.baseball.cbssports.com"
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "league_data.json")
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 TEAM_NAMES = {
     1: "The Chat GPT Keeper List",
@@ -51,7 +51,7 @@ def load_existing():
 
 def fetch_savant_csv(player_type: str, year: int):
     if player_type == "batter":
-        selections = "xwoba,barrel_batted_rate,exit_velocity_avg,exit_velocity_max,hard_hit_percent,launch_angle_avg,sweet_spot_percent,xba,xslg,whiff_percent,oz_swing_percent,avg_swing_speed,sprint_speed"
+        selections = "xwoba,barrel_batted_rate,exit_velocity_avg,exit_velocity_max,hard_hit_percent,launch_angle_avg,sweet_spot_percent,xba,xslg,whiff_percent,oz_swing_percent,sprint_speed"
     else:
         selections = "xera,whiff_percent,hard_hit_percent,barrel_batted_rate,exit_velocity_avg,xwoba,xba,xslg,oz_swing_percent,ff_avg_speed,groundballs_percent"
     url = (
@@ -60,13 +60,19 @@ def fetch_savant_csv(player_type: str, year: int):
         f"&chart=false&x=xwoba&y=xwoba&r=no&chartType=beeswarm&csv=true"
     )
     try:
-        r = requests.get(url, timeout=25, headers={"User-Agent": "StudLeagueHQ/1.0"})
-        if r.status_code != 200 or "last_name" not in r.text[:200]:
+        r = requests.get(url, timeout=25, headers={"User-Agent": BROWSER_UA})
+        text = r.content.decode("utf-8-sig", errors="replace").strip()
+        if r.status_code != 200 or "last_name" not in text[:200]:
+            print(f"Savant {player_type} {year} unexpected response (status={r.status_code}): {text[:120]}")
             return {}
         out = {}
-        reader = csv.DictReader(io.StringIO(r.text))
+        reader = csv.DictReader(io.StringIO(text))
         for row in reader:
-            raw = row.get("last_name, first_name") or row.get("player_name") or ""
+            raw = ""
+            for col_k, col_v in row.items():
+                if col_k and ("last_name" in col_k or col_k == "player_name"):
+                    raw = col_v or ""
+                    break
             if "," in raw:
                 last, first = [x.strip() for x in raw.split(",", 1)]
                 full = f"{first} {last}"
@@ -75,39 +81,39 @@ def fetch_savant_csv(player_type: str, year: int):
             k = norm_name(full)
             if not k:
                 continue
+            pct = lambda v: (v + "%") if v else ""
             if player_type == "batter":
                 out[k] = {
                     "xwoba": row.get("xwoba", ""),
-                    "barrel": (row.get("barrel_batted_rate", "") + "%") if row.get("barrel_batted_rate") else "",
+                    "barrel": pct(row.get("barrel_batted_rate", "")),
                     "ev": row.get("exit_velocity_avg", ""),
                     "maxEv": row.get("exit_velocity_max", ""),
-                    "hardhit": (row.get("hard_hit_percent", "") + "%") if row.get("hard_hit_percent") else "",
+                    "hardhit": pct(row.get("hard_hit_percent", "")),
                     "la": row.get("launch_angle_avg", ""),
-                    "sweetSpot": (row.get("sweet_spot_percent", "") + "%") if row.get("sweet_spot_percent") else "",
+                    "sweetSpot": pct(row.get("sweet_spot_percent", "")),
                     "xba": row.get("xba", ""),
                     "xslg": row.get("xslg", ""),
-                    "whiff": (row.get("whiff_percent", "") + "%") if row.get("whiff_percent") else "",
-                    "chase": (row.get("oz_swing_percent", "") + "%") if row.get("oz_swing_percent") else "",
-                    "batSpd": row.get("avg_swing_speed", ""),
+                    "whiff": pct(row.get("whiff_percent", "")),
+                    "chase": pct(row.get("oz_swing_percent", "")),
                     "sprint": row.get("sprint_speed", ""),
                 }
             else:
                 out[k] = {
                     "xera": row.get("xera", ""),
-                    "whiff": (row.get("whiff_percent", "") + "%") if row.get("whiff_percent") else "",
-                    "hardhit": (row.get("hard_hit_percent", "") + "%") if row.get("hard_hit_percent") else "",
-                    "barrel": (row.get("barrel_batted_rate", "") + "%") if row.get("barrel_batted_rate") else "",
+                    "whiff": pct(row.get("whiff_percent", "")),
+                    "hardhit": pct(row.get("hard_hit_percent", "")),
+                    "barrel": pct(row.get("barrel_batted_rate", "")),
                     "ev": row.get("exit_velocity_avg", ""),
                     "xwoba": row.get("xwoba", ""),
                     "xba": row.get("xba", ""),
                     "xslg": row.get("xslg", ""),
-                    "chase": (row.get("oz_swing_percent", "") + "%") if row.get("oz_swing_percent") else "",
+                    "chase": pct(row.get("oz_swing_percent", "")),
                     "fbVelo": row.get("ff_avg_speed", ""),
-                    "gbPct": (row.get("groundballs_percent", "") + "%") if row.get("groundballs_percent") else "",
+                    "gbPct": pct(row.get("groundballs_percent", "")),
                 }
         return out
     except Exception as e:
-        print(f"Savant {player_type} {year} skipped:", e)
+        print(f"Savant {player_type} {year} error:", e)
         return {}
 
 def fetch_savant():
@@ -117,7 +123,7 @@ def fetch_savant():
     print(f"Savant loaded: {len(hitting)} batters, {len(pitching)} pitchers")
     return {"hitting": hitting, "pitching": pitching}
 
-def parse_cbs_rosters(session: requests.Session, existing: dict):
+def parse_cbs_rosters(session: requests.Session):
     team_rosters = {}
     pick_owners = {}
     pid = 1
@@ -207,8 +213,7 @@ def parse_cbs_transactions(session: requests.Session):
 def main():
     existing = load_existing()
     now_iso = datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
-    savant = fetch_savant()
-    existing["savant"] = savant
+    existing["savant"] = fetch_savant()
     existing["capturedAt"] = now_iso
 
     cookie = os.environ.get("CBS_COOKIE", "").strip()
@@ -217,11 +222,8 @@ def main():
         existing["cbsAuthWarning"] = True
     else:
         sess = requests.Session()
-        sess.headers.update({
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-            "Cookie": cookie,
-        })
-        rosters, pick_owners = parse_cbs_rosters(sess, existing)
+        sess.headers.update({"User-Agent": BROWSER_UA, "Cookie": cookie})
+        rosters, pick_owners = parse_cbs_rosters(sess)
         if rosters:
             existing["teamRosters"] = rosters
             existing["cbsAuthWarning"] = False
