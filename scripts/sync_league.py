@@ -395,7 +395,10 @@ def main():
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(existing, f, ensure_ascii=False, indent=2)
     print("Wrote", DATA_PATH)
-
+    if existing.get("cbsAuthWarning"):
+        raise SystemExit("CBS_COOKIE expired or blocked — update the CBS_COOKIE secret in GitHub.")
+    if not savant.get("hitting") or not savant.get("pitching"):
+        raise SystemExit("Baseball Savant returned 0 players — keeping previous data.")
 
 if __name__ == "__main__":
     main()
