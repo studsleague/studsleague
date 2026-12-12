@@ -522,8 +522,8 @@
             <button type="button" id="btn-copy-trade" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Proposal
             </button>
-            <a id="btn-open-cbs-trade" href="https://studsleague.baseball.cbssports.com/trades" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1d6fd6] hover:bg-[#155799] text-white transition flex items-center gap-1.5">
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> <span id="cbs-trade-link-lbl">Propose on CBS</span>
+            <a id="btn-open-cbs-trade" href="https://studsleague.baseball.cbssports.com/transactions/trade" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1d6fd6] hover:bg-[#155799] text-white transition flex items-center gap-1.5">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> <span id="cbs-trade-link-lbl">Go to Trade Screen</span>
             </a>
           </div>
         </div>
@@ -1713,11 +1713,38 @@
       return whole + (frac / 3);
     }
 
+    const SAVANT_FIELD_ALIASES = {
+      barrel: 'brl',
+      hardhit: 'hh',
+      sweetSpot: 'swSp',
+      fbVelo: 'velo',
+      gbPct: 'gb',
+      stuffPlus: 'stuff'
+    };
+
+    function findSavantRec(mode, playerName) {
+      const bucket = SAVANT_DATA && SAVANT_DATA[mode];
+      if (!bucket || !playerName) return null;
+      const ascii = String(playerName).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const full = ascii.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (bucket[full]) return bucket[full];
+      const base = ascii.replace(/\b(jr|sr|ii|iii|iv)\.?\b/gi, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (bucket[base]) return bucket[base];
+      for (const suf of ['jr', 'ii', 'iii', 'sr']) {
+        if (bucket[base + suf]) return bucket[base + suf];
+      }
+      return null;
+    }
+
     function getSavantVal(mode, field) {
       if (!activePmPlayer) return '—';
-      const key = String(activePmPlayer.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const rec = SAVANT_DATA && SAVANT_DATA[mode] && SAVANT_DATA[mode][key];
-      return (rec && rec[field] !== undefined && rec[field] !== null && rec[field] !== '') ? rec[field] : '—';
+      const rec = findSavantRec(mode, activePmPlayer.name);
+      if (!rec) return '—';
+      const alt = SAVANT_FIELD_ALIASES[field];
+      const val = (rec[field] !== undefined && rec[field] !== null && rec[field] !== '')
+        ? rec[field]
+        : (alt ? rec[alt] : undefined);
+      return (val !== undefined && val !== null && val !== '') ? val : '—';
     }
 
     const CUSTOM_COL_DEFS = {
@@ -2111,8 +2138,6 @@
       const rosterB = TEAM_ROSTERS[tradeTeamB] || [];
       const nameA = document.getElementById('trade-team-a').selectedOptions[0].text;
       const nameB = document.getElementById('trade-team-b').selectedOptions[0].text;
-      const cbsTradeLbl = document.getElementById('cbs-trade-link-lbl');
-      if (cbsTradeLbl) cbsTradeLbl.textContent = `Trade w/ ${nameB} on CBS`;
 
       const sentA = rosterA.filter(p => tradeSendA.has(p.id));
       const sentB = rosterB.filter(p => tradeSendB.has(p.id));
@@ -3049,8 +3074,7 @@
         const v = rec && rec[def.key];
         return (v !== undefined && v !== null && v !== '') ? String(v) : '—';
       }
-      const key = normPlName(player.name);
-      const rec = SAVANT_DATA && SAVANT_DATA[mode] && (SAVANT_DATA[mode][key] || SAVANT_DATA[mode][normPlBase(player.name)]);
+      const rec = findSavantRec(mode, player.name);
       const v = rec && rec[def.key];
       return (v !== undefined && v !== null && v !== '') ? String(v) : '—';
     }
