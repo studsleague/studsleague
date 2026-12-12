@@ -284,6 +284,17 @@ def _extract_cbs_public_player(td, fallback_pos: str):
     name = ""
     pos = ""
     team = ""
+    cbs_url = ""
+    first_a = (long_span.find("a") if long_span else None) or td.find("a")
+    if first_a and first_a.get("href"):
+        href = first_a["href"].strip()
+        m_id = re.search(r"/players/(\d+)", href)
+        if m_id:
+            cbs_url = f"{LEAGUE_URL}/players/playerpage/{m_id.group(1)}"
+        elif href.startswith("http"):
+            cbs_url = href
+        elif href.startswith("/"):
+            cbs_url = f"https://www.cbssports.com{href}"
     if long_span:
         a = long_span.find("a")
         name = a.get_text(" ", strip=True) if a else ""
@@ -315,7 +326,7 @@ def _extract_cbs_public_player(td, fallback_pos: str):
         pos = fallback_pos
     pos = pos.replace("LF", "OF").replace("CF", "OF").replace("RF", "OF").strip()
     team = team.strip().upper()
-    return name, pos, team
+    return name, pos, team, cbs_url
 
 
 def _fetch_cbs_public_pos_table(pos: str, is_pitcher: bool):
@@ -356,7 +367,7 @@ def _fetch_cbs_public_pos_table(pos: str, is_pitcher: bool):
                 tds = tr.find_all("td")
                 if len(tds) < 6:
                     continue
-                name, p_pos, mlb_team = _extract_cbs_public_player(tds[0], pos)
+                name, p_pos, mlb_team, cbs_url = _extract_cbs_public_player(tds[0], pos)
                 if not name or len(name) < 3:
                     continue
 
@@ -401,6 +412,7 @@ def _fetch_cbs_public_pos_table(pos: str, is_pitcher: bool):
                     "is_pitcher": is_pitcher,
                     "fpts": fpts,
                     "proj": proj,
+                    "cbsUrl": cbs_url,
                 })
             if parsed:
                 return parsed
@@ -438,6 +450,7 @@ def fetch_cbs_public_free_agents(rostered_names: set):
                     "is_pitcher": is_pitcher,
                     "fpts": rec["fpts"],
                     "proj": rec["proj"],
+                    "cbsUrl": rec.get("cbsUrl", ""),
                 }
             else:
                 if pos != "U" and pos not in all_pool[key]["positions"]:
@@ -469,6 +482,7 @@ def fetch_cbs_public_free_agents(rostered_names: set):
             "projRank": str(overall_rank),
             "rost": "",
             "proj": item["proj"],
+            "cbsUrl": item.get("cbsUrl", ""),
         })
         fa_idx += 1
 
@@ -498,7 +512,8 @@ def parse_cbs_rosters(session: requests.Session, existing: dict):
         for ti, is_pitcher in [(0, False), (1, True)]:
             current_slot = "Active"
             for tr in tables[ti].find_all("tr"):
-                cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+                td_els = tr.find_all(["th", "td"])
+                cells = [c.get_text(" ", strip=True) for c in td_els]
                 if len(cells) == 1:
                     lbl = cells[0].strip()
                     if lbl == "Reserves":
@@ -532,9 +547,19 @@ def parse_cbs_rosters(session: requests.Session, existing: dict):
                 slot_val = current_slot
                 if pname == "Kevin Alcantara" and code == "T22":
                     slot_val, sal, code = "Graduated (T22)", 5, "25"
+                cbs_url = ""
+                if not is_pick and len(td_els) > 2:
+                    a_tag = td_els[2].find("a", href=True)
+                    if a_tag:
+                        href = a_tag["href"].strip()
+                        if href.startswith("http"):
+                            cbs_url = href
+                        elif href.startswith("/"):
+                            cbs_url = f"{LEAGUE_URL}{href}"
                 roster.append({
                     "id": pid,
                     "name": pname,
+                    "cbsUrl": cbs_url,
                     "pos": "Taxi Pick" if is_pick else (f"{ppos} · {mlb_team}" if mlb_team else ppos),
                     "slot": slot_val,
                     "baseSal": sal,
