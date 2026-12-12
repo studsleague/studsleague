@@ -628,7 +628,11 @@
             </h2>
             <p class="text-[11px] text-slate-500 mt-0.5">Compare rostered players and CBS free agents side-by-side by team, contract, salary, 2027 projections, or Statcast &amp; FanGraphs metrics. Click any player for their full card.</p>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex items-center bg-slate-200/70 p-0.5 rounded-xl">
+              <button type="button" id="btn-pl-view-proj" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">Projections</button>
+              <button type="button" id="btn-pl-view-stats" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">MLB Stats</button>
+            </div>
             <div class="flex items-center bg-slate-200/70 p-0.5 rounded-xl">
               <button type="button" id="btn-pl-hitters" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition">Hitters</button>
               <button type="button" id="btn-pl-pitchers" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Pitchers</button>
@@ -637,6 +641,21 @@
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Stat Columns
             </button>
           </div>
+        </div>
+
+        <!-- MLB Stats Timeframe Bar (visible in MLB Stats tab) -->
+        <div id="pl-tf-bar" class="hidden px-4 py-2.5 border-b border-slate-200 bg-sky-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="pl-tf-pills">
+            <button type="button" data-pl-tf="2026" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">2026</button>
+            <button type="button" data-pl-tf="2025" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">2025</button>
+            <button type="button" data-pl-tf="2024" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">2024</button>
+            <button type="button" data-pl-tf="3yr" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">3-Yr Avg (24–26)</button>
+            <button type="button" data-pl-tf="2027" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">2027</button>
+            <button type="button" data-pl-tf="7d" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Last 7d</button>
+            <button type="button" data-pl-tf="14d" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Last 14d</button>
+            <button type="button" data-pl-tf="30d" class="pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Last 30d</button>
+          </div>
+          <span id="pl-stats-status" class="text-[11px] font-semibold text-[#155799]"></span>
         </div>
 
         <!-- Filter Controls -->
@@ -2655,7 +2674,7 @@
     }
 
     // ======================== PLAYERS EXPLORER ========================
-    const PL_STAT_DEFS = {
+    const PL_PROJ_DEFS = {
       hitting: [
         { key: 'ba', label: 'Proj BA', src: 'proj', dir: 'desc' },
         { key: 'r', label: 'Proj R', src: 'proj', dir: 'desc' },
@@ -2663,12 +2682,12 @@
         { key: 'rbi', label: 'Proj RBI', src: 'proj', dir: 'desc' },
         { key: 'sb', label: 'Proj SB', src: 'proj', dir: 'desc' },
         { key: 'xwoba', label: 'xwOBA*', src: 'savant', dir: 'desc' },
-        { key: 'barrel', label: 'Barrel%*', src: 'savant', dir: 'desc' },
+        { key: 'brl', label: 'Barrel%*', src: 'savant', dir: 'desc' },
         { key: 'ev', label: 'Avg EV*', src: 'savant', dir: 'desc' },
         { key: 'maxEv', label: 'Max EV*', src: 'savant', dir: 'desc' },
-        { key: 'hardhit', label: 'HardHit%*', src: 'savant', dir: 'desc' },
+        { key: 'hh', label: 'HardHit%*', src: 'savant', dir: 'desc' },
         { key: 'la', label: 'LA*', src: 'savant', dir: 'desc' },
-        { key: 'sweetSpot', label: 'SwSpot%*', src: 'savant', dir: 'desc' },
+        { key: 'swSp', label: 'SwSpot%*', src: 'savant', dir: 'desc' },
         { key: 'xba', label: 'xBA*', src: 'savant', dir: 'desc' },
         { key: 'xslg', label: 'xSLG*', src: 'savant', dir: 'desc' },
         { key: 'whiff', label: 'Whiff%*', src: 'savant', dir: 'asc' },
@@ -2684,48 +2703,301 @@
         { key: 'sv', label: 'Proj SV', src: 'proj', dir: 'desc' },
         { key: 'xera', label: 'xERA*', src: 'savant', dir: 'asc' },
         { key: 'whiff', label: 'Whiff%*', src: 'savant', dir: 'desc' },
-        { key: 'hardhit', label: 'HardHit%*', src: 'savant', dir: 'asc' },
-        { key: 'barrel', label: 'Barrel%*', src: 'savant', dir: 'asc' },
+        { key: 'hh', label: 'HardHit%*', src: 'savant', dir: 'asc' },
+        { key: 'brl', label: 'Barrel%*', src: 'savant', dir: 'asc' },
         { key: 'ev', label: 'Avg EV*', src: 'savant', dir: 'asc' },
         { key: 'xwoba', label: 'xwOBA*', src: 'savant', dir: 'asc' },
         { key: 'xba', label: 'xBA*', src: 'savant', dir: 'asc' },
         { key: 'xslg', label: 'xSLG*', src: 'savant', dir: 'asc' },
         { key: 'chase', label: 'Chase%*', src: 'savant', dir: 'desc' },
         { key: 'csw', label: 'CSW%*', src: 'savant', dir: 'desc' },
-        { key: 'fbVelo', label: 'FB Velo*', src: 'savant', dir: 'desc' },
-        { key: 'gbPct', label: 'GB%*', src: 'savant', dir: 'desc' },
-        { key: 'stuffPlus', label: 'Stuff+*', src: 'savant', dir: 'desc' },
+        { key: 'velo', label: 'FB Velo*', src: 'savant', dir: 'desc' },
+        { key: 'gb', label: 'GB%*', src: 'savant', dir: 'desc' },
+        { key: 'stuff', label: 'Stuff+*', src: 'savant', dir: 'desc' },
       ]
     };
-    const PL_DEFAULT_COLS = {
-      hitting: ['ba', 'hr', 'rbi', 'sb', 'xwoba', 'barrel', 'maxEv', 'batSpd'],
-      pitching: ['era', 'whip', 'k', 'sv', 'xera', 'whiff', 'csw', 'fbVelo', 'stuffPlus']
+
+    const PL_STATS_DEFS = {
+      hitting: [
+        { key: 'ab', label: 'AB', src: 'mlb', dir: 'desc' },
+        { key: 'ba', label: 'BA', src: 'mlb', dir: 'desc' },
+        { key: 'obp', label: 'OBP', src: 'mlb', dir: 'desc' },
+        { key: 'r', label: 'R', src: 'mlb', dir: 'desc' },
+        { key: 'hr', label: 'HR', src: 'mlb', dir: 'desc' },
+        { key: 'rbi', label: 'RBI', src: 'mlb', dir: 'desc' },
+        { key: 'sb', label: 'SB', src: 'mlb', dir: 'desc' },
+        { key: 'ops', label: 'OPS', src: 'mlb', dir: 'desc' },
+        { key: 'slg', label: 'SLG', src: 'mlb', dir: 'desc' },
+        { key: 'h', label: 'H', src: 'mlb', dir: 'desc' },
+        { key: 'bb', label: 'BB', src: 'mlb', dir: 'desc' },
+        { key: 'k', label: 'K', src: 'mlb', dir: 'asc' },
+        { key: 'xwoba', label: 'xwOBA*', src: 'savant', dir: 'desc' },
+        { key: 'brl', label: 'Barrel%*', src: 'savant', dir: 'desc' },
+        { key: 'maxEv', label: 'Max EV*', src: 'savant', dir: 'desc' },
+        { key: 'hh', label: 'HardHit%*', src: 'savant', dir: 'desc' },
+        { key: 'batSpd', label: 'BatSpd*', src: 'savant', dir: 'desc' },
+        { key: 'sprint', label: 'Sprint*', src: 'savant', dir: 'desc' },
+      ],
+      pitching: [
+        { key: 'ip', label: 'IP', src: 'mlb', dir: 'desc' },
+        { key: 'era', label: 'ERA', src: 'mlb', dir: 'asc' },
+        { key: 'whip', label: 'WHIP', src: 'mlb', dir: 'asc' },
+        { key: 'w', label: 'W', src: 'mlb', dir: 'desc' },
+        { key: 'k', label: 'K', src: 'mlb', dir: 'desc' },
+        { key: 'svh', label: 'SV+H', src: 'mlb', dir: 'desc' },
+        { key: 'sv', label: 'SV', src: 'mlb', dir: 'desc' },
+        { key: 'hld', label: 'HLD', src: 'mlb', dir: 'desc' },
+        { key: 'gs', label: 'GS', src: 'mlb', dir: 'desc' },
+        { key: 'bb', label: 'BB', src: 'mlb', dir: 'asc' },
+        { key: 'xera', label: 'xERA*', src: 'savant', dir: 'asc' },
+        { key: 'csw', label: 'CSW%*', src: 'savant', dir: 'desc' },
+        { key: 'stuff', label: 'Stuff+*', src: 'savant', dir: 'desc' },
+        { key: 'whiff', label: 'Whiff%*', src: 'savant', dir: 'desc' },
+        { key: 'velo', label: 'FB Velo*', src: 'savant', dir: 'desc' },
+        { key: 'gb', label: 'GB%*', src: 'savant', dir: 'desc' },
+      ]
     };
 
-    let plMode = 'hitting';
+    const PL_DEFAULT_COLS = {
+      proj: {
+        hitting: ['ba', 'hr', 'rbi', 'sb', 'xwoba', 'brl', 'maxEv', 'batSpd'],
+        pitching: ['era', 'whip', 'k', 'sv', 'xera', 'whiff', 'csw', 'velo', 'stuff']
+      },
+      stats: {
+        hitting: ['ab', 'ba', 'obp', 'r', 'hr', 'rbi', 'sb', 'ops'],
+        pitching: ['ip', 'era', 'whip', 'w', 'k', 'svh', 'sv', 'hld']
+      }
+    };
+
+    let plView = 'proj'; // 'proj' | 'stats'
+    let plMode = 'hitting'; // 'hitting' | 'pitching'
+    let plStatsTf = (new Date().getFullYear() >= 2027 && new Date().getMonth() >= 3) ? '2027' : '2026';
     let plSortKey = 'projRank';
     let plSortDir = 'asc';
     let plPlayerMap = new Map();
+    const mlbPoolCache = {}; // key: `${mode}_${tf}` -> { map, baseMap, count, emptyMsg }
+    let mlbPoolLoadingKey = null;
 
-    function getPlCols(mode) {
+    function normPlName(name) {
+      return String(name || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function normPlBase(name) {
+      return normPlName(String(name || '').replace(/\b(jr|sr|ii|iii|iv)\.?$/i, '').trim());
+    }
+
+    function parseMlbIp(ipStr) {
+      if (ipStr === undefined || ipStr === null || ipStr === '') return 0;
+      const parts = String(ipStr).split('.');
+      const whole = parseInt(parts[0], 10) || 0;
+      const frac = parseInt(parts[1] || '0', 10) || 0;
+      return whole + (frac / 3);
+    }
+
+    function fmtMlbIp(ipFloat) {
+      const outs = Math.round(ipFloat * 3);
+      return `${Math.floor(outs / 3)}.${outs % 3}`;
+    }
+
+    function fmtRate3(num) {
+      if (!Number.isFinite(num)) return '—';
+      const s = num.toFixed(3);
+      return s.startsWith('0.') ? s.slice(1) : s;
+    }
+
+    function extractMlbSplitObj(s, mode) {
+      if (mode === 'hitting') {
+        return {
+          ab: Number(s.atBats || 0),
+          r: Number(s.runs || 0),
+          h: Number(s.hits || 0),
+          hr: Number(s.homeRuns || 0),
+          rbi: Number(s.rbi || 0),
+          sb: Number(s.stolenBases || 0),
+          bb: Number(s.baseOnBalls || 0),
+          k: Number(s.strikeOuts || 0),
+          hbp: Number(s.hitByPitch || 0),
+          sf: Number(s.sacFlies || 0),
+          tb: Number(s.totalBases || 0),
+          ba: s.avg || '—',
+          obp: s.obp || '—',
+          slg: s.slg || '—',
+          ops: s.ops || '—',
+        };
+      }
+      const sv = Number(s.saves || 0);
+      const hld = Number(s.holds || 0);
+      const svh = sv + hld * 0.5;
+      return {
+        ip: s.inningsPitched || '0.0',
+        ipNum: parseMlbIp(s.inningsPitched),
+        er: Number(s.earnedRuns || 0),
+        h: Number(s.hits || 0),
+        bb: Number(s.baseOnBalls || 0),
+        era: s.era || '—',
+        whip: s.whip || '—',
+        w: Number(s.wins || 0),
+        k: Number(s.strikeOuts || 0),
+        sv,
+        hld,
+        svh: Number.isInteger(svh) ? String(svh) : svh.toFixed(1),
+        gs: Number(s.gamesStarted || 0),
+      };
+    }
+
+    async function fetchMlbSeasonRaw(mode, year) {
+      const url = `https://statsapi.mlb.com/api/v1/stats?stats=season&group=${mode}&season=${year}&sportId=1&playerPool=all&limit=3000`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`MLB API ${res.status}`);
+      const json = await res.json();
+      return (json.stats && json.stats[0] && json.stats[0].splits) || [];
+    }
+
+    async function fetchMlbDateRangeRaw(mode, days) {
+      const end = new Date();
+      const start = new Date(end.getTime() - days * 86400000);
+      const fmt = d => d.toISOString().slice(0, 10);
+      const url = `https://statsapi.mlb.com/api/v1/stats?stats=byDateRange&startDate=${fmt(start)}&endDate=${fmt(end)}&group=${mode}&sportId=1&playerPool=all&limit=3000`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`MLB API ${res.status}`);
+      const json = await res.json();
+      return (json.stats && json.stats[0] && json.stats[0].splits) || [];
+    }
+
+    async function loadMlbStatsPool(mode, tf) {
+      const cacheKey = `${mode}_${tf}`;
+      if (mlbPoolCache[cacheKey]) return mlbPoolCache[cacheKey];
+
+      mlbPoolLoadingKey = cacheKey;
+      const statusEl = document.getElementById('pl-stats-status');
+      if (statusEl) statusEl.textContent = `Loading ${tf === '3yr' ? '3-Yr Avg' : tf} MLB stats…`;
+
       try {
-        const saved = JSON.parse(localStorage.getItem('stud_pl_cols_' + mode) || 'null');
+        const map = new Map();
+        const baseMap = new Map();
+        let count = 0;
+        let emptyMsg = '';
+
+        if (tf === '3yr') {
+          const [s26, s25, s24] = await Promise.all([
+            fetchMlbSeasonRaw(mode, 2026),
+            fetchMlbSeasonRaw(mode, 2025),
+            fetchMlbSeasonRaw(mode, 2024),
+          ]);
+          const acc = new Map();
+          [s26, s25, s24].forEach(splits => {
+            splits.forEach(sp => {
+              const nm = sp.player && sp.player.fullName;
+              if (!nm || !sp.stat) return;
+              const nk = normPlName(nm);
+              const rec = extractMlbSplitObj(sp.stat, mode);
+              const cur = acc.get(nk) || { name: nm, yrs: 0, ab: 0, r: 0, h: 0, hr: 0, rbi: 0, sb: 0, bb: 0, k: 0, hbp: 0, sf: 0, tb: 0, ipNum: 0, er: 0, w: 0, sv: 0, hld: 0, gs: 0 };
+              cur.yrs += 1;
+              if (mode === 'hitting') {
+                cur.ab += rec.ab; cur.r += rec.r; cur.h += rec.h; cur.hr += rec.hr;
+                cur.rbi += rec.rbi; cur.sb += rec.sb; cur.bb += rec.bb; cur.k += rec.k;
+                cur.hbp += rec.hbp; cur.sf += rec.sf; cur.tb += rec.tb;
+              } else {
+                cur.ipNum += rec.ipNum; cur.er += rec.er; cur.h += rec.h; cur.bb += rec.bb;
+                cur.w += rec.w; cur.k += rec.k; cur.sv += rec.sv; cur.hld += rec.hld; cur.gs += rec.gs;
+              }
+              acc.set(nk, cur);
+            });
+          });
+          acc.forEach((c, nk) => {
+            const y = Math.max(1, c.yrs);
+            let out;
+            if (mode === 'hitting') {
+              const pa = c.ab + c.bb + c.hbp + c.sf;
+              const ba = c.ab > 0 ? c.h / c.ab : NaN;
+              const obp = pa > 0 ? (c.h + c.bb + c.hbp) / pa : NaN;
+              const slg = c.ab > 0 ? c.tb / c.ab : NaN;
+              const ops = Number.isFinite(obp) && Number.isFinite(slg) ? obp + slg : NaN;
+              out = {
+                ab: Math.round(c.ab / y), r: Math.round(c.r / y), h: Math.round(c.h / y),
+                hr: Math.round(c.hr / y), rbi: Math.round(c.rbi / y), sb: Math.round(c.sb / y),
+                bb: Math.round(c.bb / y), k: Math.round(c.k / y),
+                ba: fmtRate3(ba), obp: fmtRate3(obp), slg: fmtRate3(slg), ops: fmtRate3(ops),
+              };
+            } else {
+              const era = c.ipNum > 0 ? (9 * c.er / c.ipNum).toFixed(2) : '—';
+              const whip = c.ipNum > 0 ? ((c.h + c.bb) / c.ipNum).toFixed(2) : '—';
+              const avgSv = c.sv / y;
+              const avgHld = c.hld / y;
+              const avgSvh = avgSv + avgHld * 0.5;
+              out = {
+                ip: fmtMlbIp(c.ipNum / y), era, whip,
+                w: (c.w / y).toFixed(1), k: Math.round(c.k / y),
+                sv: avgSv.toFixed(1), hld: avgHld.toFixed(1), svh: avgSvh.toFixed(1),
+                gs: (c.gs / y).toFixed(1), bb: Math.round(c.bb / y),
+              };
+            }
+            map.set(nk, out);
+            baseMap.set(normPlBase(c.name), out);
+            count++;
+          });
+        } else {
+          const splits = ['7d', '14d', '30d'].includes(tf)
+            ? await fetchMlbDateRangeRaw(mode, parseInt(tf, 10))
+            : await fetchMlbSeasonRaw(mode, Number(tf));
+          splits.forEach(sp => {
+            const nm = sp.player && sp.player.fullName;
+            if (!nm || !sp.stat) return;
+            const out = extractMlbSplitObj(sp.stat, mode);
+            map.set(normPlName(nm), out);
+            baseMap.set(normPlBase(nm), out);
+            count++;
+          });
+          if (count === 0) {
+            emptyMsg = ['7d', '14d', '30d'].includes(tf)
+              ? `No MLB regular-season games in the last ${tf.replace('d', ' days')} — use 2026, 2025, 2024, or 3-Yr Avg in the offseason.`
+              : `No ${tf} MLB regular-season stats yet — switch to 2026 or 3-Yr Avg until Opening Day.`;
+          }
+        }
+
+        const result = { map, baseMap, count, emptyMsg };
+        mlbPoolCache[cacheKey] = result;
+        return result;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Could not reach MLB Stats API';
+        return { map: new Map(), baseMap: new Map(), count: 0, emptyMsg: 'Could not reach MLB Stats API.' };
+      } finally {
+        if (mlbPoolLoadingKey === cacheKey) mlbPoolLoadingKey = null;
+      }
+    }
+
+    function getPlDefs() {
+      return plView === 'stats' ? PL_STATS_DEFS[plMode] : PL_PROJ_DEFS[plMode];
+    }
+
+    function getPlCols() {
+      const storageKey = `stud_pl_cols_v2_${plView}_${plMode}`;
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
         if (Array.isArray(saved) && saved.length) return saved;
       } catch (e) {}
-      return [...PL_DEFAULT_COLS[mode]];
+      return [...PL_DEFAULT_COLS[plView][plMode]];
     }
 
-    function savePlCols(mode, cols) {
-      try { localStorage.setItem('stud_pl_cols_' + mode, JSON.stringify(cols)); } catch (e) {}
+    function savePlCols(cols) {
+      try { localStorage.setItem(`stud_pl_cols_v2_${plView}_${plMode}`, JSON.stringify(cols)); } catch (e) {}
     }
 
-    function getPlStatVal(player, mode, def) {
+    function getPlStatVal(player, mode, def, mlbPool) {
       if (def.src === 'proj') {
         const v = player.proj && player.proj[def.key];
         return (v !== undefined && v !== null && v !== '') ? String(v) : '—';
       }
-      const key = String(player.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const rec = SAVANT_DATA && SAVANT_DATA[mode] && SAVANT_DATA[mode][key];
+      if (def.src === 'mlb') {
+        if (!mlbPool) return '…';
+        const rec = mlbPool.map.get(normPlName(player.name)) || mlbPool.baseMap.get(normPlBase(player.name));
+        const v = rec && rec[def.key];
+        return (v !== undefined && v !== null && v !== '') ? String(v) : '—';
+      }
+      const key = normPlName(player.name);
+      const rec = SAVANT_DATA && SAVANT_DATA[mode] && (SAVANT_DATA[mode][key] || SAVANT_DATA[mode][normPlBase(player.name)]);
       const v = rec && rec[def.key];
       return (v !== undefined && v !== null && v !== '') ? String(v) : '—';
     }
@@ -2733,7 +3005,7 @@
     function parsePlNum(val) {
       if (val === null || val === undefined) return NaN;
       const s = String(val).replace(/[$,%#]/g, '').trim();
-      if (!s || s === '—' || s === 'N/A' || s === '-') return NaN;
+      if (!s || s === '—' || s === '…' || s === 'N/A' || s === '-') return NaN;
       const n = parseFloat(s);
       return Number.isFinite(n) ? n : NaN;
     }
@@ -2750,11 +3022,27 @@
       });
     }
 
+    function updatePlTabUi() {
+      const btnProj = document.getElementById('btn-pl-view-proj');
+      const btnStats = document.getElementById('btn-pl-view-stats');
+      const tfBar = document.getElementById('pl-tf-bar');
+      if (btnProj && btnStats) {
+        btnProj.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (plView === 'proj' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:text-slate-900');
+        btnStats.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (plView === 'stats' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:text-slate-900');
+      }
+      if (tfBar) tfBar.classList.toggle('hidden', plView !== 'stats');
+      document.querySelectorAll('.pl-tf-btn').forEach(btn => {
+        const active = btn.dataset.plTf === plStatsTf;
+        btn.className = 'pl-tf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ' +
+          (active ? 'bg-[#1d6fd6] text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-300 hover:border-[#1d6fd6] hover:text-[#155799]');
+      });
+    }
+
     function renderPlColPicker() {
       const wrap = document.getElementById('pl-col-pills');
       if (!wrap) return;
-      const activeCols = new Set(getPlCols(plMode));
-      wrap.innerHTML = PL_STAT_DEFS[plMode].map(def => {
+      const activeCols = new Set(getPlCols());
+      wrap.innerHTML = getPlDefs().map(def => {
         const on = activeCols.has(def.key);
         const cls = on
           ? 'bg-emerald-600 text-white border-emerald-600'
@@ -2764,10 +3052,10 @@
       wrap.querySelectorAll('.pl-col-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           const k = btn.dataset.plCol;
-          let cols = getPlCols(plMode);
+          let cols = getPlCols();
           if (cols.includes(k)) cols = cols.filter(x => x !== k);
           else cols.push(k);
-          savePlCols(plMode, cols);
+          savePlCols(cols);
           renderPlColPicker();
           renderPlayersExplorer();
         });
@@ -2776,9 +3064,25 @@
 
     function renderPlayersExplorer() {
       populatePlTeamFilter();
+      updatePlTabUi();
       const head = document.getElementById('pl-table-head');
       const body = document.getElementById('pl-table-body');
       if (!head || !body) return;
+
+      const cacheKey = `${plMode}_${plStatsTf}`;
+      const mlbPool = plView === 'stats' ? mlbPoolCache[cacheKey] : null;
+      const statusEl = document.getElementById('pl-stats-status');
+      if (plView === 'stats' && !mlbPool) {
+        if (mlbPoolLoadingKey !== cacheKey) {
+          loadMlbStatsPool(plMode, plStatsTf).then(() => renderPlayersExplorer());
+        }
+      } else if (statusEl) {
+        if (plView === 'stats' && mlbPool) {
+          statusEl.textContent = mlbPool.emptyMsg || `MLB ${plStatsTf === '3yr' ? '2024–26 Avg' : plStatsTf} · ${mlbPool.count} players loaded`;
+        } else {
+          statusEl.textContent = '';
+        }
+      }
 
       const q = (document.getElementById('pl-search')?.value || '').trim().toLowerCase();
       const teamFilter = document.getElementById('pl-team-filter')?.value || 'all';
@@ -2788,9 +3092,9 @@
       if (posWrap) posWrap.classList.toggle('hidden', plMode === 'pitching');
 
       const teamNameMap = new Map(TEAMS_META.map(m => [m.key, m.name]));
-      const activeColKeys = getPlCols(plMode);
-      const colDefs = activeColKeys
-        .map(k => PL_STAT_DEFS[plMode].find(d => d.key === k))
+      const defs = getPlDefs();
+      const colDefs = getPlCols()
+        .map(k => defs.find(d => d.key === k))
         .filter(Boolean);
 
       plPlayerMap = new Map();
@@ -2799,7 +3103,7 @@
       Object.keys(TEAM_ROSTERS).forEach(tKey => {
         (TEAM_ROSTERS[tKey] || []).forEach(p => {
           if (p.code !== 'PICK' && p.name) {
-            rosteredNorm.add(String(p.name).toLowerCase().replace(/[^a-z0-9]/g, ''));
+            rosteredNorm.add(normPlName(p.name));
           }
         });
       });
@@ -2810,7 +3114,7 @@
         const isP = isPitcherPlayer(p);
         if (plMode === 'hitting' && isP) return;
         if (plMode === 'pitching' && !isP) return;
-        const nk = String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const nk = normPlName(p.name);
         const dedupKey = `${tKey}_${nk}_${isP ? 'P' : 'H'}`;
         if (seenExplorerKeys.has(dedupKey)) return;
         seenExplorerKeys.add(dedupKey);
@@ -2841,11 +3145,18 @@
         const uid = `${tKey}_${p.id}`;
         plPlayerMap.set(uid, p);
         const stats = {};
-        colDefs.forEach(def => { stats[def.key] = getPlStatVal(p, plMode, def); });
+        colDefs.forEach(def => { stats[def.key] = getPlStatVal(p, plMode, def, mlbPool); });
+
+        // Handle legacy FA# ranks gracefully until next sync assigns true overall rank
+        const rawRankStr = String(p.projRank || '');
+        const isLegacyFaRank = /^FA#/i.test(rawRankStr);
+        const parsedRank = parsePlNum(rawRankStr.replace(/^FA#/i, ''));
+        const rankNum = Number.isFinite(parsedRank) ? (isLegacyFaRank ? parsedRank + 200 : parsedRank) : NaN;
+
         rows.push({
           uid, p, info, teamName: tName, isFA,
           sal: isFA ? 0 : getEffectiveSalary(p),
-          rankNum: parsePlNum(String(p.projRank || '').replace(/^FA#/i, '')),
+          rankNum,
           stats
         });
       };
@@ -2860,7 +3171,7 @@
 
       if (teamFilter === 'all' || teamFilter === 'fa') {
         (FREE_AGENTS || []).forEach(p => {
-          const nk = String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const nk = normPlName(p.name);
           if (!nk || rosteredNorm.has(nk)) return;
           maybeAddPlayer(p, 'fa', 'Free Agent', true);
         });
@@ -2900,13 +3211,14 @@
       const thCls = (k, align = 'left') =>
         `px-2.5 py-2.5 cursor-pointer hover:bg-sky-100/70 whitespace-nowrap text-${align} ${plSortKey === k ? 'text-[#155799] bg-sky-50' : ''}`;
 
+      const showRankCol = plView === 'proj';
       head.innerHTML = `<tr>
         <th data-pl-sort="name" class="sticky left-0 z-20 bg-slate-100 ${thCls('name')} min-w-[150px] border-r border-slate-200">Player${arrow('name')}</th>
         <th data-pl-sort="pos" class="${thCls('pos')}">Pos / MLB${arrow('pos')}</th>
         <th data-pl-sort="team" class="${thCls('team')}">Fantasy Team${arrow('team')}</th>
         <th data-pl-sort="contract" class="${thCls('contract')}">Contract${arrow('contract')}</th>
         <th data-pl-sort="sal" class="${thCls('sal', 'right')}">Sal${arrow('sal')}</th>
-        <th data-pl-sort="projRank" class="${thCls('projRank', 'right')}">Rank${arrow('projRank')}</th>
+        ${showRankCol ? `<th data-pl-sort="projRank" class="${thCls('projRank', 'right')}">Rank${arrow('projRank')}</th>` : ''}
         ${colDefs.map(def => `<th data-pl-sort="${def.key}" data-def-dir="${def.dir}" class="${thCls(def.key, 'right')} ${def.src === 'savant' ? 'text-emerald-900 bg-emerald-50/60' : ''}">${def.label}${arrow(def.key)}</th>`).join('')}
       </tr>`;
 
@@ -2923,8 +3235,9 @@
         });
       });
 
+      const baseColCount = showRankCol ? 6 : 5;
       if (!rows.length) {
-        body.innerHTML = `<tr><td colspan="${6 + colDefs.length}" class="px-4 py-8 text-center text-slate-400">No players match those filters.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="${baseColCount + colDefs.length}" class="px-4 py-8 text-center text-slate-400">No players match those filters.</td></tr>`;
         return;
       }
 
@@ -2937,7 +3250,7 @@
           <td class="px-2.5 py-2 whitespace-nowrap">${r.isFA ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Free Agent</span>' : `<span class="text-slate-700 font-medium">${escapeHtml(r.teamName)}</span>`}</td>
           <td class="px-2.5 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${r.info.badgeCls}">${escapeHtml(r.p.code)}</span></td>
           <td class="px-2.5 py-2 text-right font-bold text-slate-800 whitespace-nowrap">${r.isFA ? '<span class="text-slate-400 font-normal">—</span>' : '$' + r.sal}</td>
-          <td class="px-2.5 py-2 text-right text-slate-500 whitespace-nowrap">${escapeHtml(r.p.projRank || '—')}</td>
+          ${showRankCol ? `<td class="px-2.5 py-2 text-right text-slate-500 whitespace-nowrap">${escapeHtml(r.p.projRank || '—')}</td>` : ''}
           ${colDefs.map(def => `<td class="px-2.5 py-2 text-right whitespace-nowrap ${def.src === 'savant' ? 'font-semibold text-emerald-900 bg-emerald-50/20' : 'text-slate-700'}">${escapeHtml(r.stats[def.key])}</td>`).join('')}
         </tr>
       `).join('');
@@ -2958,10 +3271,31 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
       // Players Explorer event wiring
+      document.getElementById('btn-pl-view-proj')?.addEventListener('click', () => {
+        plView = 'proj';
+        plSortKey = 'projRank';
+        plSortDir = 'asc';
+        renderPlColPicker();
+        renderPlayersExplorer();
+      });
+      document.getElementById('btn-pl-view-stats')?.addEventListener('click', () => {
+        plView = 'stats';
+        plSortKey = plMode === 'hitting' ? 'hr' : 'k';
+        plSortDir = 'desc';
+        renderPlColPicker();
+        renderPlayersExplorer();
+      });
+      document.querySelectorAll('.pl-tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          plStatsTf = btn.dataset.plTf;
+          renderPlayersExplorer();
+        });
+      });
       document.getElementById('btn-pl-hitters')?.addEventListener('click', () => {
         plMode = 'hitting';
         document.getElementById('btn-pl-hitters').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition';
         document.getElementById('btn-pl-pitchers').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        if (plView === 'stats') { plSortKey = 'hr'; plSortDir = 'desc'; }
         renderPlColPicker();
         renderPlayersExplorer();
       });
@@ -2969,6 +3303,7 @@
         plMode = 'pitching';
         document.getElementById('btn-pl-pitchers').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition';
         document.getElementById('btn-pl-hitters').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        if (plView === 'stats') { plSortKey = 'k'; plSortDir = 'desc'; }
         renderPlColPicker();
         renderPlayersExplorer();
       });
@@ -2977,7 +3312,7 @@
         document.getElementById('pl-col-picker')?.classList.toggle('hidden');
       });
       document.getElementById('btn-pl-cols-reset')?.addEventListener('click', () => {
-        savePlCols(plMode, [...PL_DEFAULT_COLS[plMode]]);
+        savePlCols([...PL_DEFAULT_COLS[plView][plMode]]);
         renderPlColPicker();
         renderPlayersExplorer();
       });
