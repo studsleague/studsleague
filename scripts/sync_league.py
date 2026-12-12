@@ -410,8 +410,8 @@ def _fetch_cbs_public_pos_table(pos: str, is_pitcher: bool):
 
 
 def fetch_cbs_public_free_agents(rostered_names: set):
-    """Build live Free Agent pool from public CBS Sports full-season/ROS projections minus rostered players."""
-    pool = {}  # (norm_name, is_pitcher) -> merged record
+    """Build live Free Agent pool with true overall CBS projected ranks (ranking all MLB players first, then excluding rostered)."""
+    all_pool = {}  # (norm_name, is_pitcher) -> merged record
     positions = [
         ("C", False), ("1B", False), ("2B", False), ("3B", False),
         ("SS", False), ("OF", False), ("U", False),
@@ -421,16 +421,17 @@ def fetch_cbs_public_free_agents(rostered_names: set):
         rows = _fetch_cbs_public_pos_table(pos, is_pitcher)
         for rec in rows:
             nk = norm_name(rec["name"])
-            if not nk or nk in rostered_names:
+            if not nk:
                 continue
             key = (nk, is_pitcher)
-            if key not in pool:
+            if key not in all_pool:
                 pos_list = []
                 if pos != "U":
                     pos_list.append(pos)
                 elif rec["pos"]:
                     pos_list.append(rec["pos"])
-                pool[key] = {
+                all_pool[key] = {
+                    "nk": nk,
                     "name": rec["name"],
                     "positions": pos_list,
                     "team": rec["team"],
@@ -439,22 +440,25 @@ def fetch_cbs_public_free_agents(rostered_names: set):
                     "proj": rec["proj"],
                 }
             else:
-                if pos != "U" and pos not in pool[key]["positions"]:
-                    pool[key]["positions"].append(pos)
-                if not pool[key]["team"] and rec["team"]:
-                    pool[key]["team"] = rec["team"]
-                if rec["fpts"] > pool[key]["fpts"]:
-                    pool[key]["fpts"] = rec["fpts"]
-                    pool[key]["proj"] = rec["proj"]
+                if pos != "U" and pos not in all_pool[key]["positions"]:
+                    all_pool[key]["positions"].append(pos)
+                if not all_pool[key]["team"] and rec["team"]:
+                    all_pool[key]["team"] = rec["team"]
+                if rec["fpts"] > all_pool[key]["fpts"]:
+                    all_pool[key]["fpts"] = rec["fpts"]
+                    all_pool[key]["proj"] = rec["proj"]
 
-    # Sort highest projected fantasy value first and assign clean rank/ID
-    ordered = sorted(pool.values(), key=lambda x: (-x["fpts"], x["name"]))
+    # Rank ALL MLB players (rostered + FA) by projected fantasy points first so FA ranks align with overall CBS ranks
+    ordered_all = sorted(all_pool.values(), key=lambda x: (-x["fpts"], x["name"]))
     free_agents = []
-    for idx, item in enumerate(ordered, start=1):
+    fa_idx = 1
+    for overall_rank, item in enumerate(ordered_all, start=1):
+        if item["nk"] in rostered_names:
+            continue
         pos_str = ",".join(item["positions"]) if item["positions"] else ("P" if item["is_pitcher"] else "U")
         full_pos = f"{pos_str} · {item['team']}" if item["team"] else pos_str
         free_agents.append({
-            "id": f"fa_{idx}",
+            "id": f"fa_{fa_idx}",
             "name": item["name"],
             "pos": full_pos,
             "slot": "Free Agent",
@@ -462,13 +466,14 @@ def fetch_cbs_public_free_agents(rostered_names: set):
             "code": "FA",
             "kept": False,
             "extYears": 0,
-            "projRank": f"FA#{idx}",
+            "projRank": str(overall_rank),
             "rost": "",
             "proj": item["proj"],
         })
+        fa_idx += 1
 
-    h_cnt = sum(1 for x in ordered if not x["is_pitcher"])
-    p_cnt = sum(1 for x in ordered if x["is_pitcher"])
+    h_cnt = sum(1 for x in free_agents if "ba" in x["proj"])
+    p_cnt = sum(1 for x in free_agents if "era" in x["proj"])
     print(f"CBS public Free Agents loaded: {len(free_agents)} total ({h_cnt} hitters, {p_cnt} pitchers)")
     return free_agents
 
