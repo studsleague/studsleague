@@ -517,11 +517,14 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <p class="text-[11px] text-slate-500">Extended contracts (C27+) transfer 100% with no-drop &amp; dead-cap liability. No salary retention allowed.</p>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button type="button" id="btn-clear-trade" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Clear Trade</button>
             <button type="button" id="btn-copy-trade" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Proposal
             </button>
+            <a id="btn-open-cbs-trade" href="https://studsleague.baseball.cbssports.com/trades" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1d6fd6] hover:bg-[#155799] text-white transition flex items-center gap-1.5">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> <span id="cbs-trade-link-lbl">Propose on CBS</span>
+            </a>
           </div>
         </div>
       </div>
@@ -533,7 +536,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Free Agency Board &amp; Sunday Wire</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Live MLB.com transaction wire + sortable Free Agency board (Rank, Daily, Weekly, ROS ready for Phase 3 CBS &amp; projection sync).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Live MLB.com transaction wire + sortable Free Agency reference board.</p>
           </div>
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
             <button id="btn-mode-wire" class="fa-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1d6fd6] text-white transition">Live MLB Wire</button>
@@ -600,7 +603,7 @@
               </table>
             </div>
           </div>
-          <p class="text-[11px] text-slate-500">Sample unowned pool shown. In Phase 3, Daily &amp; Weekly 6×6 ranks compute automatically from the MLB Stats API, while CBS Rank &amp; ROS projections sync nightly via GitHub Actions.</p>
+          <p class="text-[11px] text-slate-500">Sample unowned pool shown — use the Players tab for the live rostered + CBS Free Agent pool with MLB Stats &amp; Projections.</p>
         </div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -698,7 +701,7 @@
         <!-- Custom Stat Column Picker -->
         <div id="pl-col-picker" class="hidden px-4 py-3 border-b border-slate-200 bg-sky-50/50 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wide text-[#155799]">Toggle Stat Columns (Saved Locally · Click Any Column Header to Sort)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-[#155799]">Toggle Stat Columns (Saved Locally · * = 2026 Statcast / FanGraphs Actuals)</span>
             <button type="button" id="btn-pl-cols-reset" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 underline">Reset Defaults</button>
           </div>
           <div id="pl-col-pills" class="flex flex-wrap gap-1.5"></div>
@@ -719,7 +722,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">4,000 AB &amp; 1,000–2,000 IP Pace Tracker</h2>
-            <p class="text-xs text-slate-500 mt-0.5">CBS provides exact YTD &amp; On-Pace AB/IP on every team page—Phase 3 pulls all 18 teams automatically.</p>
+            <p class="text-xs text-slate-500 mt-0.5">CBS provides exact YTD &amp; On-Pace AB/IP on every team page.</p>
           </div>
           <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl">
             <label for="season-pct" class="text-xs font-semibold text-slate-700 whitespace-nowrap">Season Complete:</label>
@@ -1606,24 +1609,70 @@
       document.getElementById('pm-pace-grid').innerHTML = makeHtml(zeroCols, false);
     }
 
-    async function fetchPlayerMlbStats(name) {
-      const key = name.toLowerCase();
-      if (mlbStatsCache[key]) return mlbStatsCache[key];
+    function mlbTeamMatches(cbsAbbr, mlbTeamObj) {
+      if (!cbsAbbr || !mlbTeamObj) return false;
+      const a = String(cbsAbbr).trim().toUpperCase();
+      const b = String(mlbTeamObj.abbreviation || '').trim().toUpperCase();
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const alias = { CHW: 'CWS', CWS: 'CHW', WAS: 'WSH', WSH: 'WAS', ATH: 'OAK', OAK: 'ATH', TB: 'TBR', SF: 'SFG', SD: 'SDP', KC: 'KCR' };
+      return alias[a] === b || alias[b] === a;
+    }
 
-      const searchUrl = `https://statsapi.mlb.com/api/v1/people/search?names=${encodeURIComponent(name)}`;
-      const sRes = await fetch(searchUrl);
-      if (!sRes.ok) throw new Error('Search HTTP ' + sRes.status);
-      const sData = await sRes.json();
-      const people = sData.people || [];
+    async function fetchPlayerMlbStats(name, playerCtx) {
+      const key = normPlName(name);
+      const posStr = playerCtx && playerCtx.pos ? String(playerCtx.pos) : '';
+      const cbsTeam = posStr.includes('·') ? posStr.split('·')[1].trim().toUpperCase() : '';
+      const wantPitcher = playerCtx ? isPitcherPlayer(playerCtx) : null;
+      const cacheKey = `${key}_${cbsTeam || 'any'}_${wantPitcher === null ? 'x' : (wantPitcher ? 'p' : 'h')}`;
+      if (mlbStatsCache[cacheKey]) return mlbStatsCache[cacheKey];
+
+      // Build smart search variants (handles C.J. Abrams -> CJ Abrams, J.T. Realmuto -> JT Realmuto, Jr./II suffixes)
+      const variants = [name];
+      const noPeriods = name.replace(/\./g, '').replace(/\s+/g, ' ').trim();
+      if (noPeriods && noPeriods !== name) variants.push(noPeriods);
+      const noSuffix = noPeriods.replace(/\b(jr|sr|ii|iii|iv)$/i, '').trim();
+      if (noSuffix && !variants.includes(noSuffix)) variants.push(noSuffix);
+
+      let people = [];
+      for (const qName of variants) {
+        const searchUrl = `https://statsapi.mlb.com/api/v1/people/search?names=${encodeURIComponent(qName)}&hydrate=currentTeam`;
+        const sRes = await fetch(searchUrl);
+        if (!sRes.ok) throw new Error('Search HTTP ' + sRes.status);
+        const sData = await sRes.json();
+        if (sData.people && sData.people.length > 0) {
+          people = sData.people;
+          break;
+        }
+      }
       if (people.length === 0) return null;
 
-      const exact = people.find(p => (p.fullName || '').toLowerCase() === key) || people[0];
-      const detailUrl = `https://statsapi.mlb.com/api/v1/people/${exact.id}?hydrate=stats(group=[hitting,pitching],type=[yearByYear,career])`;
+      const targetBase = normPlBase(name);
+      const scoreCandidate = (p) => {
+        let sc = 0;
+        const pNorm = normPlName(p.fullName || '');
+        const pBase = normPlBase(p.fullName || '');
+        if (pNorm === key) sc += 100;
+        else if (pBase === targetBase) sc += 70;
+        if (p.active) sc += 80;
+        if (p.mlbDebutDate) sc += 60;
+        if (cbsTeam && mlbTeamMatches(cbsTeam, p.currentTeam)) sc += 250;
+        if (wantPitcher !== null && p.primaryPosition) {
+          const isMlbP = p.primaryPosition.abbreviation === 'P' || p.primaryPosition.type === 'Pitcher';
+          const isTwoWay = p.primaryPosition.abbreviation === 'TWP';
+          if (isTwoWay || isMlbP === wantPitcher) sc += 120;
+        }
+        return sc;
+      };
+
+      const best = [...people].sort((a, b) => scoreCandidate(b) - scoreCandidate(a))[0];
+      const detailUrl = `https://statsapi.mlb.com/api/v1/people/${best.id}?hydrate=stats(group=[hitting,pitching],type=[yearByYear,career])`;
       const dRes = await fetch(detailUrl);
       if (!dRes.ok) throw new Error('Detail HTTP ' + dRes.status);
       const dData = await dRes.json();
-      const person = (dData.people && dData.people[0]) || exact;
-      mlbStatsCache[key] = person;
+      const person = (dData.people && dData.people[0]) || best;
+      mlbStatsCache[cacheKey] = person;
+      mlbStatsCache[name.toLowerCase()] = person;
       return person;
     }
 
@@ -1807,12 +1856,12 @@
             <div class="flex flex-wrap gap-1.5">${moreMlb.map(makePill).join('')}</div>
           </div>
           <div>
-            <div class="text-[9px] font-bold uppercase tracking-wide text-indigo-500 mb-1">Statcast / Baseball Savant (*Syncs Nightly in Phase 3)</div>
+            <div class="text-[9px] font-bold uppercase tracking-wide text-indigo-500 mb-1">Statcast / Baseball Savant (2026 Actuals)</div>
             <div class="flex flex-wrap gap-1.5">${moreSavant.map(makePill).join('')}</div>
           </div>
         </div>`;
       } else {
-        html += `<div class="w-full text-[9px] text-slate-400">*Statcast (Savant) columns sync nightly via Phase 3 GitHub Actions.</div>`;
+        html += `<div class="w-full text-[9px] text-slate-400">*Statcast (Savant) &amp; FanGraphs columns show actual season metrics synced daily.</div>`;
       }
 
       pills.innerHTML = html;
@@ -1986,7 +2035,9 @@
       document.getElementById('pm-col-picker').classList.add('hidden');
 
       const q = encodeURIComponent(player.name);
+      const cbsHref = player.cbsUrl || 'https://studsleague.baseball.cbssports.com/players/stats';
       document.getElementById('pm-links').innerHTML = `
+        <a href="${cbsHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-[#1d6fd6] hover:text-white text-[11px] font-bold text-[#155799] transition">CBS Page ↗</a>
         <a href="https://www.fangraphs.com/search?q=${q}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-slate-700 transition">FanGraphs ↗</a>
         <a href="https://baseballsavant.mlb.com/search?search=${q}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-slate-700 transition">Savant ↗</a>
         <a href="https://www.baseball-reference.com/search/search.fcgi?search=${q}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-slate-700 transition">B-Ref ↗</a>
@@ -1996,7 +2047,7 @@
       if (window.lucide) lucide.createIcons();
 
       try {
-        const person = await fetchPlayerMlbStats(player.name);
+        const person = await fetchPlayerMlbStats(player.name, player);
         if (person) {
           document.getElementById('pm-age').textContent = person.currentAge || '—';
           document.getElementById('pm-bt').textContent = `${person.batSide ? person.batSide.code : '?'} / ${person.pitchHand ? person.pitchHand.code : '?'}`;
@@ -2060,6 +2111,8 @@
       const rosterB = TEAM_ROSTERS[tradeTeamB] || [];
       const nameA = document.getElementById('trade-team-a').selectedOptions[0].text;
       const nameB = document.getElementById('trade-team-b').selectedOptions[0].text;
+      const cbsTradeLbl = document.getElementById('cbs-trade-link-lbl');
+      if (cbsTradeLbl) cbsTradeLbl.textContent = `Trade w/ ${nameB} on CBS`;
 
       const sentA = rosterA.filter(p => tradeSendA.has(p.id));
       const sentB = rosterB.filter(p => tradeSendB.has(p.id));
@@ -2532,7 +2585,7 @@
       let flagged = 0;
       for (const p of tPlayers) {
         try {
-          const person = await fetchPlayerMlbStats(p.name);
+          const person = await fetchPlayerMlbStats(p.name, p);
           if (!person) continue;
           const isP = isPitcherPlayer(p);
           const group = isP ? 'pitching' : 'hitting';
