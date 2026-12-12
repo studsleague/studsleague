@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import unicodedata
 import requests
 from bs4 import BeautifulSoup
 
@@ -47,7 +48,10 @@ UA_HEADERS = {
 
 
 def norm_name(name: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+    s = unicodedata.normalize("NFKD", name or "")
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    s = re.sub(r"\b(jr|sr|ii|iii|iv)\.?\b", "", s, flags=re.IGNORECASE)
+    return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
 def load_existing():
